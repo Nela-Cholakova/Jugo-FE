@@ -7,22 +7,23 @@ const UploadPanel = ({ onUpload }) => {
   const inputRef = useRef(null);
 
   const handleFile = (file) => {
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setPreview(url);
-      onUpload(url);
-    }
+    if (!file) return;
+
+    const previewUrl = URL.createObjectURL(file);
+    setPreview(previewUrl);
+
+    // ✅ Send only the file object upward
+    onUpload(file);
   };
 
   const handleFileChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     handleFile(file);
   };
 
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
-
     if (e.type === "dragenter" || e.type === "dragover") {
       setDragActive(true);
     } else if (e.type === "dragleave") {
@@ -34,8 +35,7 @@ const UploadPanel = ({ onUpload }) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-
-    const file = e.dataTransfer.files[0];
+    const file = e.dataTransfer.files?.[0];
     handleFile(file);
   };
 
@@ -58,7 +58,7 @@ const UploadPanel = ({ onUpload }) => {
               <input
                 ref={inputRef}
                 type="file"
-                accept="image/*,.pdf"
+                accept="image/*"
                 onChange={handleFileChange}
                 hidden
               />

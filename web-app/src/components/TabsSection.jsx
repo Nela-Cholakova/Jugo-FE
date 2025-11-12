@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import TitleSuggestion from "./TitleSuggestion";
 import ChatBot from "./ChatBot";
-import "./css/TabsSection.css"; 
+import "./css/TabsSection.css";
 
-const TabsSection = ({ uploadedImage }) => {
+const TabsSection = ({ uploadedImage, analysisResult, loading }) => {
   const [activeTab, setActiveTab] = useState("title");
 
   return (
     <div className="tabs-section">
+      {/* === TAB BUTTONS === */}
       <div className="tabs-header">
         <button
           className={activeTab === "title" ? "active" : ""}
@@ -23,9 +24,14 @@ const TabsSection = ({ uploadedImage }) => {
         </button>
       </div>
 
+      {/* === TAB CONTENT === */}
       <div className="tabs-content">
         {activeTab === "title" ? (
-          <TitleSuggestion uploadedImage={uploadedImage} />
+          <TitleSuggestion
+            analysisResult={analysisResult}
+            uploadedImage={uploadedImage}
+            loading={loading} // 👈 pass loading state
+          />
         ) : (
           <ChatBot />
         )}
