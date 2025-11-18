@@ -17,17 +17,55 @@ const TitleSuggestion = ({ analysisResult, loading }) => {
   const texts = analysisResult.ocr_text || [];
   const combined = analysisResult.combined_text || "";
 
+  // LLM fields (added by backend)
+  const suggested = analysisResult.llm_suggested_title || "";
+  const interp = analysisResult.llm_interpretation || "";
+  const ibcs = analysisResult.llm_ibcs_check || {
+    what: false,
+    when: false,
+    who_where: false,
+    summary: "",
+  };
+
   return (
     <div className="title-suggestion">
+      {/* What I found */}
       <h3>What I found:</h3>
-      <p className="combined-text">
-        {combined ? combined : "—"}
+      <p className="combined-text">{combined || "—"}</p>
+
+      {/* Optional: quick interpretation line */}
+      {interp && (
+        <p className="interpretation">
+          <span className="label">Interpretation:</span> {interp}
+        </p>
+      )}
+
+      {/* Is it compliant */}
+      <h3>Is it compliant</h3>
+      <div className="ibcs-checklist">
+        <div className={`check-item ${ibcs.what ? "ok" : "no"}`}>
+          <span className="dot" /> What
+        </div>
+        <div className={`check-item ${ibcs.when ? "ok" : "no"}`}>
+          <span className="dot" /> When
+        </div>
+        <div className={`check-item ${ibcs.who_where ? "ok" : "no"}`}>
+          <span className="dot" /> Who/Where
+        </div>
+      </div>
+      {ibcs.summary && <p className="ibcs-summary">{ibcs.summary}</p>}
+
+      {/* Title suggestion */}
+      <h3>Title suggestion:</h3>
+      <p className="suggested-title">
+        {suggested || "— (no suggestion yet) "}
       </p>
 
+      {/* (Optional) show lines if useful for debugging */}
       {texts.length > 1 && (
         <>
           <h4>Detected lines:</h4>
-          <ul>
+          <ul className="detected-lines">
             {texts.map((text, idx) => (
               <li key={idx}>{text}</li>
             ))}

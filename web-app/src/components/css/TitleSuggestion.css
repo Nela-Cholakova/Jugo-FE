@@ -5,6 +5,7 @@
   padding: 1rem;
   min-height: 300px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  font-family: "Prata", serif; /* match app font */
 }
 
 /* When no image yet */
@@ -13,7 +14,94 @@
   margin: 0;
 }
 
-/* Generic card for a suggested title (if you render a list later) */
+/* Headings inside the tab */
+.title-suggestion h3 {
+  margin: 1.1rem 0 0.6rem;
+  color: #16345f;
+  font-weight: 600;
+}
+
+/* ===== What I found (combined OCR text) ===== */
+.combined-text {
+  background: #f7f9ff;
+  border: 1px solid #e3e9ff;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  line-height: 1.5;
+  color: #263445;
+}
+
+/* Optional interpretation line from LLM */
+.interpretation .label {
+  font-weight: 600;
+  color: #16345f;
+}
+
+/* ===== Is it compliant (chips) ===== */
+.ibcs-checklist {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.2rem 0 0.5rem;
+  flex-wrap: wrap;
+}
+
+.check-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  font-size: 0.95rem;
+  color: #263445;
+  background: #fff;
+}
+
+.check-item .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  background: currentColor;
+}
+
+.check-item.ok {
+  background: #eefbf2;
+  border-color: #b6e8c5;
+  color: #1c7c3a;
+}
+.check-item.ok .dot { background: #28a745; }
+
+.check-item.no {
+  background: #fff3f3;
+  border-color: #f0cccc;
+  color: #9b2c2c;
+}
+.check-item.no .dot { background: #d9534f; }
+
+.ibcs-summary {
+  margin-top: 0.25rem;
+  color: #38424d;
+  font-size: 0.95rem;
+}
+
+/* ===== Title suggestion (LLM) ===== */
+.suggested-title {
+  background: #f7fff7;
+  border: 1px solid #cfead4;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  color: #1f3a2c;
+}
+
+/* Loading state inside tab */
+.loading-text {
+  color: #465266;
+  font-style: italic;
+}
+
+/* Existing cards (you had these) */
 .suggestion-card {
   display: flex;
   align-items: start;
@@ -31,14 +119,12 @@
   color: #1f2937;
 }
 
-/* Optional metadata row (confidence, length, etc.) */
 .suggestion-meta {
   font-size: 0.85rem;
   color: #6b7280;
   margin-top: 0.25rem;
 }
 
-/* Small badge (e.g., “High confidence”) */
 .badge {
   display: inline-block;
   padding: 0.2rem 0.5rem;
@@ -49,7 +135,6 @@
   border: 1px solid #e0e8ff;
 }
 
-/* Actions (copy/apply) */
 .suggestion-actions {
   display: flex;
   gap: 0.5rem;
@@ -66,27 +151,19 @@
   border: 1px solid transparent;
 }
 
-/* Secondary button */
 .btn-copy {
   background: #fff;
   color: #003399;
   border-color: #e0e8ff;
 }
+.btn-copy:hover { background: #f1f6ff; }
 
-.btn-copy:hover {
-  background: #f1f6ff;
-}
-
-/* Primary button */
 .btn-apply {
   background: #f28c28;
   color: #fff;
   border: none;
 }
-
-.btn-apply:hover {
-  background: #d97700;
-}
+.btn-apply:hover { background: #d97700; }
 
 /* Mobile tweaks */
 @media (max-width: 600px) {
@@ -94,12 +171,10 @@
     padding: 0.75rem;
     min-height: 240px;
   }
-
   .suggestion-card {
     flex-direction: column;
     align-items: stretch;
   }
-
   .suggestion-actions {
     justify-content: flex-end;
   }
