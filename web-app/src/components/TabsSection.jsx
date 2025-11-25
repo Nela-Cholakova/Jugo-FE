@@ -26,14 +26,15 @@ const TabsSection = ({ uploadedImage, analysisResult, loading }) => {
 
       {/* === TAB CONTENT === */}
       <div className="tabs-content">
-        {activeTab === "title" ? (
+        {activeTab === "title" && (
           <TitleSuggestion
             analysisResult={analysisResult}
-            uploadedImage={uploadedImage}
-            loading={loading} // 👈 pass loading state
+            loading={loading}
           />
-        ) : (
-          <ChatBot />
+        )}
+
+        {activeTab === "chat" && (
+          <ChatBot analysisResult={analysisResult} />
         )}
       </div>
     </div>
