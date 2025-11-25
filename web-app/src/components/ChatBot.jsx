@@ -1,11 +1,30 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "./css/ChatBot.css";
 import { ruleCheckTitle } from "../api/analyze";
+import { chatAsk } from "../api/chat";
 
 const ChatBot = ({ analysisResult }) => {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [checking, setChecking] = useState(false);
+  const [chatting, setChatting] = useState(false);
+
+  // Build context for backend chat from latest analysis
+  const chatContext = useMemo(() => {
+    if (!analysisResult) return null;
+    const {
+      combined_text,
+      llm_interpretation,
+      llm_suggested_title,
+      llm_ibcs_check,
+    } = analysisResult;
+    return {
+      combined_text,
+      llm_interpretation,
+      llm_suggested_title,
+      llm_ibcs_check,
+    };
+  }, [analysisResult]);
 
   // When a new analysis arrives, push a summary message
   useEffect(() => {
@@ -83,11 +102,30 @@ const ChatBot = ({ analysisResult }) => {
 
     // Try to detect if the user wants a title check
     const handled = await maybeExtractTitleAndCheck(trimmed);
-    if (!handled) {
+    if (handled) return;
+
+    // Otherwise, query the backend LLM chat with context
+    setChatting(true);
+    try {
+      // Convert current transcript into backend message shape
+      const serverMessages = messages
+        .concat([{ sender: "user", text: trimmed }])
+        .map((m) => ({
+          role: m.sender === "bot" ? "assistant" : "user",
+          content: m.text,
+        }));
+
+      const res = await chatAsk(serverMessages, chatContext || {});
+      const answer = (res && res.answer) || "(no answer)";
+      appendMessage("bot", answer);
+    } catch (err) {
+      console.error("Chat error", err);
       appendMessage(
         "bot",
-        "I'm connected to the chart analysis. You can also say: `Check this title: ...` to run an IBCS check."
+        "Sorry, I couldn't answer that. Please ask about the dashboard title or provide What/When/Who-Where details."
       );
+    } finally {
+      setChatting(false);
     }
   };
 
@@ -107,7 +145,7 @@ const ChatBot = ({ analysisResult }) => {
           placeholder="Ask something..."
         />
         <button onClick={handleSend} disabled={checking}>
-          {checking ? "Checking..." : "Send"}
+          {checking ? "Checking..." : chatting ? "Thinking..." : "Send"}
         </button>
       </div>
     </div>
