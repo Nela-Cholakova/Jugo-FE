@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import UploadPanel from "../components/UploadPanel";
 import TabsSection from "../components/TabsSection";
-import { analyzeImage } from "../api/analyze";
+import { analyzeChart } from "../api/analyze";
 import "./Homepage.css";
 import logo from "../assets/jugo-logo.png";
 
@@ -26,7 +26,7 @@ const Homepage = () => {
     console.log("📁 Uploading file:", file.name, file.type, file.size / 1024, "KB");
 
     try {
-      const result = await analyzeImage(file); // POST /analyze
+      const result = await analyzeChart(file); // POST /analyze
       console.log("✅ Backend result:", result);
       setAnalysisResult(result);
     } catch (err) {
@@ -66,9 +66,8 @@ const Homepage = () => {
         {/* LEFT SIDE — Upload */}
         <div className="left-section">
           <UploadPanel onUpload={handleUpload} />
-
-          {/* {loading && <p className="loading-text">Analyzing image...</p>} */}
-          {/* {error && <p className="error-text">{error}</p>} */}
+          {loading && <p className="loading-text">Analyzing image...</p>}
+          {error && <p className="error-text">{error}</p>}
         </div>
 
         {/* RIGHT SIDE — Results */}
@@ -76,9 +75,8 @@ const Homepage = () => {
           <TabsSection
             uploadedImage={uploadedImage}
             analysisResult={analysisResult}
-            loading={loading} // 👈 add this line
+            loading={loading}
           />
-
         </div>
       </div>
     </div>
