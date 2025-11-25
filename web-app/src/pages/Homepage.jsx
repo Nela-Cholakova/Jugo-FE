@@ -53,11 +53,10 @@ const Homepage = () => {
 
         <div className="rule-box">
           <p>
-            <strong>IBCS Rule B — Standardized Titles</strong> ensures that every
-            dashboard title clearly answers <strong>What</strong> the chart
-            shows, <strong>When</strong> the data applies, and optionally{" "}
-            <strong>Who/Where</strong> it refers to. Titles should be concise,
-            left-aligned, and use neutral, business-oriented language.
+            <strong>IBCS Rule — Standardized Titles</strong> requires titles to clearly state {" "}
+            <strong>What</strong> the chart
+            shows, <strong>When</strong> the data applies, and{" "}
+            <strong>Who</strong> it refers to.
           </p>
         </div>
       </header>
