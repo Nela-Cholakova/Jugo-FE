@@ -3,7 +3,7 @@ import "./css/TitleSuggestion.css";
 
 const TitleSuggestion = ({ analysisResult, loading }) => {
   if (loading) {
-    return <p className="loading-text">🔍 Analyzing image…</p>;
+    return <p className="loading-text">🔍 Analyzing dashboard</p>;
   }
 
   if (!analysisResult) {
@@ -29,30 +29,37 @@ const TitleSuggestion = ({ analysisResult, loading }) => {
 
   return (
     <div className="title-suggestion">
-      {/* What I found */}
-      <h3>What I found:</h3>
-      <p className="combined-text">{combined || "—"}</p>
+      {/* <h3>What I found:</h3> */}
+      {/* <p className="combined-text">{combined || "—"}</p> */}
 
       {/* Optional: quick interpretation line */}
-      {interp && (
+      {/* {interp && (
         <p className="interpretation">
-          <span className="label">Interpretation:</span> {interp}
+          <span className="label"></span> {interp}
         </p>
-      )}
+      )} */}
 
       {/* Is it compliant */}
       <h3>Is it compliant</h3>
       <div className="ibcs-checklist">
+
+        {/* Who/Where FIRST */}
+        <div className={`check-item ${ibcs.who_where ? "ok" : "no"}`}>
+          <span className="dot" /> Who
+        </div>
+
+        {/* What SECOND */}
         <div className={`check-item ${ibcs.what ? "ok" : "no"}`}>
           <span className="dot" /> What
         </div>
+
+        {/* When THIRD */}
         <div className={`check-item ${ibcs.when ? "ok" : "no"}`}>
           <span className="dot" /> When
         </div>
-        <div className={`check-item ${ibcs.who_where ? "ok" : "no"}`}>
-          <span className="dot" /> Who/Where
-        </div>
+
       </div>
+
       {ibcs.summary && <p className="ibcs-summary">{ibcs.summary}</p>}
 
       {/* Title suggestion */}
@@ -62,7 +69,7 @@ const TitleSuggestion = ({ analysisResult, loading }) => {
       </p>
 
       {/* (Optional) show lines if useful for debugging */}
-      {texts.length > 1 && (
+      {/* {texts.length > 1 && (
         <>
           <h4>Detected lines:</h4>
           <ul className="detected-lines">
@@ -71,7 +78,7 @@ const TitleSuggestion = ({ analysisResult, loading }) => {
             ))}
           </ul>
         </>
-      )}
+      )} */}
     </div>
   );
 };

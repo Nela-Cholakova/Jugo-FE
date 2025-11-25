@@ -14,7 +14,7 @@ const TabsSection = ({ uploadedImage, analysisResult, loading }) => {
           className={activeTab === "title" ? "active" : ""}
           onClick={() => setActiveTab("title")}
         >
-          Title Suggestion
+          Analyzation
         </button>
         <button
           className={activeTab === "chat" ? "active" : ""}
