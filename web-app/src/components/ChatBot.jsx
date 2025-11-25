@@ -13,6 +13,13 @@ const ChatBot = () => {
     }
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault(); // prevents accidental newline
+      handleSend();
+    }
+  };
+
   return (
     <div className="chat-bot">
       <div className="chat-window">
@@ -22,10 +29,12 @@ const ChatBot = () => {
           </div>
         ))}
       </div>
+      
       <div className="chat-input">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
           placeholder="Ask something..."
         />
         <button onClick={handleSend}>Send</button>

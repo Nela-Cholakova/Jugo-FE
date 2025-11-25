@@ -47,6 +47,7 @@
   display: flex;
   gap: 0.6rem;
   margin-top: 0.75rem;
+  color: #333;
 }
 
 .chat-input input:hover {

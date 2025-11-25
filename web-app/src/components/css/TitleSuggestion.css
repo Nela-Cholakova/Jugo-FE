@@ -10,7 +10,7 @@
 
 /* When no image yet */
 .title-suggestion p {
-  color: #465266;
+  color: #465266 !important;
   margin: 0;
 }
 
