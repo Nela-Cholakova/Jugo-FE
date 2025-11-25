@@ -66,7 +66,6 @@ const Homepage = () => {
         {/* LEFT SIDE — Upload */}
         <div className="left-section">
           <UploadPanel onUpload={handleUpload} />
-          {loading && <p className="loading-text">Analyzing image...</p>}
           {error && <p className="error-text">{error}</p>}
         </div>
 
