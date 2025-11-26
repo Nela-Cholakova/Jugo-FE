@@ -9,7 +9,24 @@ const ChatBot = ({ analysisResult }) => {
   const [checking, setChecking] = useState(false);
   const [chatting, setChatting] = useState(false);
 
-  // Build context for backend chat from latest analysis
+  // Track which analysis result was already summarized
+  const [lastAnalysisHash, setLastAnalysisHash] = useState(null);
+
+  // === Append bot message only if not duplicate ===
+  const appendUniqueBotMessage = (text) => {
+    setMessages((prev) => {
+      if (prev.some((m) => m.sender === "bot" && m.text === text)) {
+        return prev; // prevent duplicates
+      }
+      return [...prev, { sender: "bot", text }];
+    });
+  };
+
+  const appendUserMessage = (text) => {
+    setMessages((prev) => [...prev, { sender: "user", text }]);
+  };
+
+  // Build context for backend chat from analysis
   const chatContext = useMemo(() => {
     if (!analysisResult) return null;
     const {
@@ -26,9 +43,17 @@ const ChatBot = ({ analysisResult }) => {
     };
   }, [analysisResult]);
 
-  // When a new analysis arrives, push a summary message
+  // === Add analysis summary ONLY ONCE per analysis ===
   useEffect(() => {
     if (!analysisResult) return;
+
+    // Create a stable hash for this analysis
+    const analysisHash = JSON.stringify(analysisResult).length;
+
+    // If we've already added the summary for this analysis → skip
+    if (lastAnalysisHash === analysisHash) return;
+
+    setLastAnalysisHash(analysisHash);
 
     const {
       llm_interpretation,
@@ -46,21 +71,15 @@ const ChatBot = ({ analysisResult }) => {
 
     const text =
       summaryParts.join("\n\n") ||
-      `I analyzed the chart but don't have a detailed summary. Combined text: ${combined_text || "(none)"}`;
+      `I analyzed the chart but don't have a detailed summary. Combined text: ${
+        combined_text || "(none)"
+      }`;
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        sender: "bot",
-        text,
-      },
-    ]);
-  }, [analysisResult]);
+    appendUniqueBotMessage(text);
+  }, [analysisResult, lastAnalysisHash]);
 
-  const appendMessage = (sender, text) => {
-    setMessages((prev) => [...prev, { sender, text }]);
-  };
 
+  // === Detect "check this title: ..." intent ===
   const maybeExtractTitleAndCheck = async (raw) => {
     const match = raw.match(/check this title\s*:(.*)/i);
     if (!match || !match[1]) return false;
@@ -72,18 +91,16 @@ const ChatBot = ({ analysisResult }) => {
     try {
       const res = await ruleCheckTitle({ title_text: titleText });
       const rule = res.llm_ibcs_check || res.rule_checker || res;
-      appendMessage(
-        "bot",
-        `IBCS check for "${titleText}":\nWhat: ${rule.what ? "✅" : "❌"}, When: ${
-          rule.when ? "✅" : "❌"
-        }, Who/Where: ${rule.who_where ? "✅" : "❌"}\n${
-          rule.summary || "No additional comments."
-        }`
+      appendUniqueBotMessage(
+        `IBCS check for "${titleText}":\nWhat: ${
+          rule.what ? "✅" : "❌"
+        }, When: ${rule.when ? "✅" : "❌"}, Who/Where: ${
+          rule.who_where ? "✅" : "❌"
+        }\n${rule.summary || "No additional comments."}`
       );
     } catch (err) {
       console.error("Chat rule-check failed", err);
-      appendMessage(
-        "bot",
+      appendUniqueBotMessage(
         "Sorry, I couldn't check that title against the rules."
       );
     } finally {
@@ -93,21 +110,21 @@ const ChatBot = ({ analysisResult }) => {
     return true;
   };
 
+  // === Send message ===
   const handleSend = async () => {
     const trimmed = input.trim();
     if (!trimmed) return;
 
-    appendMessage("user", trimmed);
+    appendUserMessage(trimmed);
     setInput("");
 
-    // Try to detect if the user wants a title check
+    // Try special command first
     const handled = await maybeExtractTitleAndCheck(trimmed);
     if (handled) return;
 
-    // Otherwise, query the backend LLM chat with context
+    // Otherwise ask LLM
     setChatting(true);
     try {
-      // Convert current transcript into backend message shape
       const serverMessages = messages
         .concat([{ sender: "user", text: trimmed }])
         .map((m) => ({
@@ -117,11 +134,10 @@ const ChatBot = ({ analysisResult }) => {
 
       const res = await chatAsk(serverMessages, chatContext || {});
       const answer = (res && res.answer) || "(no answer)";
-      appendMessage("bot", answer);
+      appendUniqueBotMessage(answer);
     } catch (err) {
       console.error("Chat error", err);
-      appendMessage(
-        "bot",
+      appendUniqueBotMessage(
         "Sorry, I couldn't answer that. Please ask about the dashboard title or provide What/When/Who-Where details."
       );
     } finally {
@@ -129,9 +145,10 @@ const ChatBot = ({ analysisResult }) => {
     }
   };
 
+  // === Enter-to-send ===
   const handleKeyDown = (e) => {
     if (e.key === "Enter") {
-      e.preventDefault(); // prevents accidental newline
+      e.preventDefault();
       handleSend();
     }
   };
@@ -145,7 +162,7 @@ const ChatBot = ({ analysisResult }) => {
           </div>
         ))}
       </div>
-      
+
       <div className="chat-input">
         <input
           value={input}
@@ -153,7 +170,7 @@ const ChatBot = ({ analysisResult }) => {
           onKeyDown={handleKeyDown}
           placeholder="Ask something..."
         />
-        <button onClick={handleSend} disabled={checking}>
+        <button onClick={handleSend} disabled={checking || chatting}>
           {checking ? "Checking..." : chatting ? "Thinking..." : "Send"}
         </button>
       </div>
