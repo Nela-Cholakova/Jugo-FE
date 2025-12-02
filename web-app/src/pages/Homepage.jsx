@@ -10,8 +10,13 @@ const Homepage = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  // Store the first ChatBot message (LLM summary / error explanation)
+  const [firstBotMessage, setFirstBotMessage] = useState(null);
+
   return (
     <div className="homepage-wrapper">
+
+      {/* HEADER */}
       <header className="header">
         <div className="header-top">
           <div className="header-left">
@@ -24,39 +29,84 @@ const Homepage = () => {
 
         <div className="rule-box">
           <p>
-            <strong>IBCS Rule — Standardized Titles</strong> requires titles to clearly state{" "}
-            <strong>What</strong>, <strong>When</strong>, and <strong>Who</strong>.
+            <strong>IBCS Rule B — Standardized Titles</strong> requires every title to clearly state{" "}
+            <strong>Who</strong> the data refers to, <strong>What</strong> is being measured, and{" "}
+            <strong>When</strong> the time period applies.
           </p>
         </div>
       </header>
 
-      <div className="homepage-container">
-        <div className="left-section">
-          <UploadPanel
-            onStreamStart={() => {
-              setLoading(true);
-              setLogs([]);
-              setAnalysisResult(null);
-            }}
-            onStreamLog={(msg) => setLogs((prev) => [...prev, msg])}
-            onStreamFinish={(result) => {
-              setAnalysisResult(result);
-              setLoading(false);
-            }}
-            onImagePreview={(url) => setUploadedImage(url)}
-          />
+      {/* MAIN */}
+      <div className="page-content">
+        <div className="homepage-container">
 
-        </div>
+          {/* LEFT SECTION */}
+          <div className="left-section">
+            <UploadPanel
+              onStreamStart={() => {
+                setLoading(true);
+                setLogs([]);
+                setAnalysisResult(null);
+                setFirstBotMessage(null);
+              }}
+              onStreamLog={(msg) => setLogs((prev) => [...prev, msg])}
+              onStreamFinish={(result) => {
+                setLoading(false);
 
-        <div className="right-section">
-          <TabsSection
-            uploadedImage={uploadedImage}
-            analysisResult={analysisResult}
-            loading={loading}
-            logs={logs}
-          />
+                // If JSON parsing failed
+                if (!result) {
+                  setAnalysisResult({
+                    error: firstBotMessage || "Unknown analysis error",
+                  });
+                  return;
+                }
+
+                // If backend returned an error (not a dashboard, OCR empty, etc.)
+                if (result.error) {
+                  const msg =
+                    result.disclaimer ||
+                    result.interpretation ||
+                    result.error;
+
+                  setFirstBotMessage(msg);
+
+                  setAnalysisResult({
+                    error: result.error,
+                    disclaimer: msg,
+                    ocr_text: result.ocr_text || [],
+                    ocr_combined: result.ocr_combined || "",
+                  });
+
+                  return;
+                }
+
+                // Success: full data
+                setAnalysisResult(result);
+              }}
+              onImagePreview={(url) => setUploadedImage(url)}
+            />
+          </div>
+
+          {/* RIGHT SECTION */}
+          <div className="right-section">
+            <TabsSection
+              uploadedImage={uploadedImage}
+              analysisResult={analysisResult}
+              loading={loading}
+              logs={logs}
+              firstBotMessage={firstBotMessage}
+              setFirstBotMessage={setFirstBotMessage}
+            />
+          </div>
+
         </div>
       </div>
+
+      {/* FOOTER */}
+      <footer className="footer">
+        © 2025 JUGO Data Experts — Automated Title Compliance
+      </footer>
+
     </div>
   );
 };

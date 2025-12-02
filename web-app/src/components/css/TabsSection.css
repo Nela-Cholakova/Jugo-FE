@@ -2,12 +2,11 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  width: 96%;
-  margin-top: 3rem;
-  margin-bottom: 3rem;
+  width: 100%;
+  margin: 0;   
+  color:#333;     
 }
 
-/* Tabs header */
 .tabs-header {
   display: flex;
   gap: 1rem;
@@ -25,54 +24,60 @@
   transition: background-color 0.3s ease;
 }
 
+.tabs-header button:hover {
+  background-color: #c0c2c6;
+  color: #333;
+}
+
+.tabs-header button.active:hover {
+  background-color: #f28c28;
+  color: white;
+}
+
 .tabs-header button.active {
   background-color: #eb6209;
   color: white;
 }
 
-/* Outer tabs container */
-.tabs-content {
-  background-color: #f9fafc;
-  padding: 1.5rem;
-  border-radius: 10px;
-  border: 1px solid #eee;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-  flex: 1;
-  min-height: auto;   /* allow to shrink */
-  height: auto;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.tabs-content > div {
-  flex: 1;                 
-  display: flex;           
-  flex-direction: column;
-  overflow-y: auto;       
-}
-
-.tabs-content > div::-webkit-scrollbar {
-  width: 6px;
-}
-.tabs-content > div::-webkit-scrollbar-thumb {
-  background-color: #ccc;
-  border-radius: 3px;
-}
-
-.tabs-header button:focus,
 .tabs-header button:active {
   outline: none !important;
   box-shadow: none !important;
 }
 
+/* Tabs content (card) */
+.tabs-content {
+  background-color: #f9fafc;
+  padding: 1.25rem;
+  border-radius: 10px;
+  border: 1px solid #eee;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  flex: 1;           
+  height: auto;
+  min-height: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Inner wrapper */
+/* .tabs-content > div {
+  flex: 0;             
+  display: block;
+  overflow-y: visible; 
+} */
+.tabs-content > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+
 /******** CHATBOT ********/
 
 .chat-bot {
-  flex: 1;               
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  flex: 1;
 }
 
 .chat-window {
@@ -80,45 +85,9 @@
   overflow-y: auto;
 }
 
-.chat-input {
-  flex-shrink: 0;
-  padding-top: 0.5rem;
-}
-
 /******** MOBILE ********/
 @media (max-width: 600px) {
-  .tabs-section {
-    width: 100%;
-    margin-top: 1.5rem;
-    margin-bottom: 1.5rem;
-  }
-
   .tabs-content {
-    height: 320px;
-    min-height: 320px;
     padding: 1rem;
-  }
-
-  .tabs-content > div {
-    flex: 1;
-    overflow-y: auto;
-  }
-
-    .chat-input {
-    margin-top: -0.4rem;
-    margin-bottom: 0.8rem;
-    padding-top: 0.25rem;
-    display: flex;
-    justify-content: center;
-    gap: 0.5rem;         
-  }
-
-  .chat-input input {
-    width: 70%;           
-    margin: 0 auto;       
-  }
-
-  .chat-input button {
-    margin: 0;
   }
 }

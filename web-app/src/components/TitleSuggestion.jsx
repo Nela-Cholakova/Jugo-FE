@@ -1,8 +1,9 @@
 import React from "react";
 import "./css/TitleSuggestion.css";
 
-const TitleSuggestion = ({ analysisResult, loading, logs }) => {
-  // While streaming → show logs
+const TitleSuggestion = ({ analysisResult, loading, logs, disclaimer }) => {
+
+  // 🔄 LOADING
   if (loading) {
     return (
       <div className="title-suggestion">
@@ -19,16 +20,29 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
     );
   }
 
-  // No image uploaded yet
+  // No image yet
   if (!analysisResult) {
-    return <p>Upload an image to get started.</p>;
+    return (
+      <div className="title-suggestion">
+        <p>Upload a dashboard to get started.</p>
+      </div>
+    );
   }
 
-  // Error from backend
+  // ❌ ERROR — SHOW ONLY ERROR MESSAGE
   if (analysisResult.error) {
-    return <p className="error">❌ {analysisResult.error}</p>;
+    return (
+      <div className="title-suggestion">
+        <p className="error">
+          {analysisResult.disclaimer ||
+            disclaimer ||
+            analysisResult.error}
+        </p>
+      </div>
+    );
   }
 
+  // -------------- SUCCESS PATH --------------
   const suggested = analysisResult.llm_suggested_title || "";
   const ibcs = analysisResult.llm_ibcs_check || {
     what: false,
@@ -39,6 +53,12 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
 
   return (
     <div className="title-suggestion">
+
+      {/* Optional LLM summary */}
+      {disclaimer && (
+        <p className="disclaimer">{disclaimer}</p>
+      )}
+
       <h3>Is it compliant?</h3>
 
       <div className="ibcs-checklist">
@@ -55,12 +75,15 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
         </div>
       </div>
 
-      {ibcs.summary && <p className="ibcs-summary">{ibcs.summary}</p>}
+      {ibcs.summary && (
+        <p className="ibcs-summary">{ibcs.summary}</p>
+      )}
 
       <h3>Title suggestion:</h3>
       <p className="suggested-title">
         {suggested || "— (no suggestion)"}
       </p>
+
     </div>
   );
 };

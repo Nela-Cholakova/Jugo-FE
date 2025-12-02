@@ -3,11 +3,19 @@ import TitleSuggestion from "./TitleSuggestion";
 import ChatBot from "./ChatBot";
 import "./css/TabsSection.css";
 
-const TabsSection = ({ uploadedImage, analysisResult, loading, logs }) => {
+const TabsSection = ({
+  uploadedImage,
+  analysisResult,
+  loading,
+  logs,
+  firstBotMessage,
+  setFirstBotMessage,
+}) => {
   const [activeTab, setActiveTab] = useState("title");
 
   return (
     <div className="tabs-section">
+
       <div className="tabs-header">
         <button
           className={activeTab === "title" ? "active" : ""}
@@ -30,11 +38,18 @@ const TabsSection = ({ uploadedImage, analysisResult, loading, logs }) => {
             analysisResult={analysisResult}
             loading={loading}
             logs={logs}
+            disclaimer={firstBotMessage}
           />
         )}
 
-        {activeTab === "chat" && <ChatBot analysisResult={analysisResult} />}
+        {activeTab === "chat" && (
+          <ChatBot
+            analysisResult={analysisResult}
+            onFirstBotMessage={setFirstBotMessage}
+          />
+        )}
       </div>
+
     </div>
   );
 };
