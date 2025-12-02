@@ -4,15 +4,18 @@ import { analyzeStream } from "../api/analyzeStream";
 
 const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
   const [preview, setPreview] = useState(null);
+  const [fileName, setFileName] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const inputRef = useRef(null);
+  const cameraRef = useRef(null);
 
   const handleFile = async (file) => {
     if (!file) return;
 
     const previewUrl = URL.createObjectURL(file);
     setPreview(previewUrl);
+    setFileName(file.name);
 
     onStreamStart(); // Notify parent that streaming starts
 
@@ -75,24 +78,67 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
         {!preview ? (
           <>
             <p>Drag & Drop PNG/JPG</p>
-            <label className="upload-button">
-              Choose file
-              <input
-                ref={inputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                hidden
-              />
-            </label>
+            <div className="upload-actions">
+              <label className="upload-button">
+                Choose file
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  hidden
+                />
+              </label>
+              <label className="camera-button">
+                📷
+                <input
+                  ref={cameraRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleFileChange}
+                  hidden
+                />
+              </label>
+            </div>
           </>
         ) : (
-          <img
-            src={preview}
-            alt="Uploaded preview"
-            className="preview-image"
-            onClick={() => setModalOpen(true)}
-          />
+          <>
+            <img
+              src={preview}
+              alt="Uploaded preview"
+              className="preview-image"
+              onClick={() => setModalOpen(true)}
+            />
+            {/* Mobile file name display */}
+            <div className="mobile-file-display">
+              <span className="file-icon">📄</span>
+              <span className="file-name">{fileName || "Uploaded image"}</span>
+            </div>
+            <div className="upload-actions">
+              <label className="upload-button mobile-change-btn">
+                Change
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  hidden
+                />
+              </label>
+              <label className="camera-button">
+                📷
+                <input
+                  ref={cameraRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleFileChange}
+                  hidden
+                />
+              </label>
+            </div>
+          </>
         )}
       </div>
 

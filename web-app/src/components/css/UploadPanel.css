@@ -108,3 +108,127 @@
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
 }
+
+/* Mobile search-bar style upload */
+@media (max-width: 768px) {
+  .upload-panel {
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    background: transparent;
+    max-width: 100%;
+  }
+
+  .upload-panel h3 {
+    display: none; /* Hide heading on mobile */
+  }
+
+  .upload-box {
+    height: auto;
+    min-height: 48px;
+    border: 2px solid #e0e0e0;
+    border-radius: 24px;
+    padding: 0.5rem 1rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all 0.2s ease;
+  }
+
+  .upload-box.drag-active {
+    border-color: #eb6209;
+    background: rgba(242, 140, 40, 0.05);
+  }
+
+  .upload-box p {
+    font-size: 0.95rem;
+    margin: 0;
+    color: #666;
+    flex: 1;
+  }
+
+  .upload-button {
+    margin: 0;
+    padding: 0.4rem 1rem;
+    font-size: 0.9rem;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  .preview-image {
+    display: none; /* Hide full preview on mobile, show file name instead */
+  }
+
+  .mobile-file-display {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  .file-icon {
+    font-size: 1.2rem;
+  }
+
+  .file-name {
+    font-size: 0.9rem;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
+
+  .mobile-change-btn {
+    display: inline-block;
+  }
+
+  .camera-button {
+    background-color: #16345f;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 0.4rem 0.8rem;
+    margin-left: 0.5rem;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease;
+  }
+
+  .camera-button:hover {
+    background-color: #1e4b7a;
+  }
+
+  .upload-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .image-modal-backdrop {
+    padding: 10px;
+  }
+}
+
+/* Hide mobile elements on desktop */
+@media (min-width: 769px) {
+  .mobile-file-display {
+    display: none;
+  }
+
+  .mobile-change-btn {
+    display: none;
+  }
+
+  .camera-button {
+    display: none;
+  }
+}

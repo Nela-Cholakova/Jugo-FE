@@ -116,6 +116,8 @@
   .left-section {
     width: 100%;
     border-right: none;
+    border-bottom: 1px solid #e5e5e5;
+    min-width: 0;
   }
 
   .right-section {

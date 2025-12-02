@@ -86,8 +86,51 @@
 }
 
 /******** MOBILE ********/
-@media (max-width: 600px) {
-  .tabs-content {
+@media (max-width: 768px) {
+  .tabs-section {
+    width: 100%;
+    margin-top: 0;
+    margin-bottom: 0;
     padding: 1rem;
+  }
+
+  .tabs-header {
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .tabs-header button {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    flex: 1;
+  }
+
+  .tabs-content {
+    height: auto;
+    min-height: 400px;
+    max-height: calc(100vh - 200px);
+    padding: 1rem;
+    overflow-y: auto;
+  }
+
+  .tabs-content > div {
+    flex: 1;
+    overflow-y: visible; /* Allow natural scrolling within parent */
+  }
+
+  .chat-input {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .chat-input input {
+    flex: 1;
+  }
+
+  .chat-input button {
+    margin: 0;
+    flex-shrink: 0;
   }
 }
