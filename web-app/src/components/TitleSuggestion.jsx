@@ -3,7 +3,12 @@ import "./css/TitleSuggestion.css";
 
 const TitleSuggestion = ({ analysisResult, loading, logs, disclaimer }) => {
 
-  // 🔄 LOADING
+  // Add debug logging
+  console.log("TitleSuggestion render:", { analysisResult, disclaimer });
+
+  // ============================================
+  // LOADING
+  // ============================================
   if (loading) {
     return (
       <div className="title-suggestion">
@@ -20,7 +25,9 @@ const TitleSuggestion = ({ analysisResult, loading, logs, disclaimer }) => {
     );
   }
 
-  // No image yet
+  // ============================================
+  // NO ANALYSIS YET
+  // ============================================
   if (!analysisResult) {
     return (
       <div className="title-suggestion">
@@ -29,20 +36,41 @@ const TitleSuggestion = ({ analysisResult, loading, logs, disclaimer }) => {
     );
   }
 
-  // ❌ ERROR — SHOW ONLY ERROR MESSAGE
-  if (analysisResult.error) {
+  // ============================================
+  // UNIVERSAL ERROR HANDLER (ENHANCED)
+  // This CATCHES ANY error-like text from backend.
+  // ============================================
+  const extractedError =
+    analysisResult?.error ||
+    analysisResult?.disclaimer ||
+    analysisResult?.interpretation ||
+    disclaimer;
+
+  console.log("Extracted error:", extractedError);
+
+  if (extractedError && typeof extractedError === 'string') {
+    return (
+      <div className="title-suggestion">
+        <p className="error">{extractedError}</p>
+      </div>
+    );
+  }
+
+  // If error exists but is not a string (e.g., true), show generic message
+  if (extractedError) {
     return (
       <div className="title-suggestion">
         <p className="error">
-          {analysisResult.disclaimer ||
-            disclaimer ||
-            analysisResult.error}
+          {analysisResult?.disclaimer || 
+           "This image could not be analyzed. Please upload a dashboard image with text."}
         </p>
       </div>
     );
   }
 
-  // -------------- SUCCESS PATH --------------
+  // ============================================
+  // SUCCESS PATH (ONLY if NO ERROR EXISTS)
+  // ============================================
   const suggested = analysisResult.llm_suggested_title || "";
   const ibcs = analysisResult.llm_ibcs_check || {
     what: false,
