@@ -3,6 +3,9 @@ import "./css/TitleSuggestion.css";
 
 const TitleSuggestion = ({ analysisResult, loading, logs, disclaimer }) => {
 
+  // Add debug logging
+  console.log("TitleSuggestion render:", { analysisResult, disclaimer });
+
   // ============================================
   // LOADING
   // ============================================
@@ -34,7 +37,7 @@ const TitleSuggestion = ({ analysisResult, loading, logs, disclaimer }) => {
   }
 
   // ============================================
-  // UNIVERSAL ERROR HANDLER (100% GUARANTEED)
+  // UNIVERSAL ERROR HANDLER (ENHANCED)
   // This CATCHES ANY error-like text from backend.
   // ============================================
   const extractedError =
@@ -43,10 +46,24 @@ const TitleSuggestion = ({ analysisResult, loading, logs, disclaimer }) => {
     analysisResult?.interpretation ||
     disclaimer;
 
-  if (extractedError) {
+  console.log("Extracted error:", extractedError);
+
+  if (extractedError && typeof extractedError === 'string') {
     return (
       <div className="title-suggestion">
         <p className="error">{extractedError}</p>
+      </div>
+    );
+  }
+
+  // If error exists but is not a string (e.g., true), show generic message
+  if (extractedError) {
+    return (
+      <div className="title-suggestion">
+        <p className="error">
+          {analysisResult?.disclaimer || 
+           "This image could not be analyzed. Please upload a dashboard image with text."}
+        </p>
       </div>
     );
   }

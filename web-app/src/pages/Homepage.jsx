@@ -53,10 +53,28 @@ const Homepage = () => {
               onStreamFinish={(result) => {
                 setLoading(false);
 
+                // DEBUG: Log what backend returned
+                console.log("Backend result:", result);
+
                 // If JSON parsing failed
                 if (!result) {
+                  const errorMsg = "Unknown analysis error";
+                  setFirstBotMessage(errorMsg);
                   setAnalysisResult({
-                    error: firstBotMessage || "Unknown analysis error",
+                    error: errorMsg,
+                  });
+                  return;
+                }
+
+                // Check if no text detected in image
+                if (result?.disclaimer?.includes("could not read any text")) {
+                  const msg = "The system could not read any text from the image. This does not appear to be a dashboard title.";
+                  setFirstBotMessage(msg);
+                  setAnalysisResult({
+                    error: true,
+                    disclaimer: msg,
+                    ocr_text: result.ocr_text || [],
+                    ocr_combined: result.ocr_combined || "",
                   });
                   return;
                 }
@@ -69,22 +87,47 @@ const Homepage = () => {
                     result.error ||
                     "Unknown analysis error";
 
+                  console.log("Setting error state with message:", msg);
+
                   // Set chatbot first message IMMEDIATELY
                   setFirstBotMessage(msg);
 
                   // Set analysis result error mode
-                  setAnalysisResult({
+                  const errorState = {
                     error: true,          // <— IMPORTANT: always truthy
                     disclaimer: msg,
                     ocr_text: result.ocr_text || [],
                     ocr_combined: result.ocr_combined || "",
-                  });
+                  };
+                  
+                  console.log("Error state being set:", errorState);
+                  setAnalysisResult(errorState);
 
                   return;
                 }
 
+                // Success: full data - generate summary for firstBotMessage
+                const {
+                  llm_interpretation,
+                  llm_suggested_title,
+                  llm_ibcs_check,
+                  ocr_combined,
+                } = result;
 
-                // Success: full data
+                const summaryParts = [];
+                if (llm_interpretation) summaryParts.push(llm_interpretation);
+                if (llm_ibcs_check?.summary)
+                  summaryParts.push(`IBCS: ${llm_ibcs_check.summary}`);
+                if (llm_suggested_title)
+                  summaryParts.push(`Suggested title: "${llm_suggested_title}"`);
+
+                const successMessage =
+                  summaryParts.join("\n\n") ||
+                  `I analyzed the chart but don't have a detailed summary. Combined text: ${
+                    ocr_combined || "(none)"
+                  }`;
+
+                setFirstBotMessage(successMessage);
                 setAnalysisResult(result);
               }}
               onImagePreview={(url) => setUploadedImage(url)}
