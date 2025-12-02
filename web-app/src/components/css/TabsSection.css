@@ -2,9 +2,11 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  width: 96%;
+  width: 100%;
   margin-top: 3rem;
   margin-bottom: 3rem;
+  padding: 0 0.5rem;
+  box-sizing: border-box;
 }
 
 /* Tabs header */
@@ -86,39 +88,51 @@
 }
 
 /******** MOBILE ********/
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .tabs-section {
     width: 100%;
-    margin-top: 1.5rem;
-    margin-bottom: 1.5rem;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 1rem;
+  }
+
+  .tabs-header {
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .tabs-header button {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    flex: 1;
   }
 
   .tabs-content {
-    height: 320px;
-    min-height: 320px;
+    height: auto;
+    min-height: 400px;
+    max-height: calc(100vh - 200px);
     padding: 1rem;
+    overflow-y: auto;
   }
 
   .tabs-content > div {
     flex: 1;
-    overflow-y: auto;
+    overflow-y: visible; /* Allow natural scrolling within parent */
   }
 
-    .chat-input {
-    margin-top: -0.4rem;
-    margin-bottom: 0.8rem;
-    padding-top: 0.25rem;
+  .chat-input {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
     display: flex;
-    justify-content: center;
-    gap: 0.5rem;         
+    gap: 0.5rem;
   }
 
   .chat-input input {
-    width: 70%;           
-    margin: 0 auto;       
+    flex: 1;
   }
 
   .chat-input button {
     margin: 0;
+    flex-shrink: 0;
   }
 }
