@@ -1,43 +1,30 @@
 .title-suggestion {
-  background: #f9fafc;
-  border: 1px solid #eee;
-  border-radius: 12px;
-  padding: 1rem;
-  min-height: auto;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-  font-family: "Prata", serif; /* match app font */
+  padding: 0;         
+  background: none;   
+  border: none;
+  box-shadow: none;
 }
 
 /* When no image yet */
 .title-suggestion p {
   color: #465266 !important;
   margin: 0;
+  font-family: 'Inter', sans-serif;
 }
 
-/* Headings inside the tab */
 .title-suggestion h3 {
-  margin: 1.1rem 0 0.6rem;
+  margin: 0.8rem 0 0.4rem;
   color: #16345f;
   font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  margin-top: 0;
+  color: #333;
 }
 
-/* ===== What I found (combined OCR text) ===== */
-.combined-text {
-  background: #f7f9ff;
-  border: 1px solid #e3e9ff;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  line-height: 1.5;
-  color: #263445;
+.title-suggestion h3:nth-of-type(2) {
+  margin-top: 2rem;  
 }
 
-/* Optional interpretation line from LLM */
-.interpretation .label {
-  font-weight: 600;
-  color: #16345f;
-}
-
-/* ===== Is it compliant (chips) ===== */
 .ibcs-checklist {
   display: flex;
   gap: 0.6rem;
@@ -62,7 +49,6 @@
   height: 8px;
   border-radius: 999px;
   display: inline-block;
-  background: currentColor;
 }
 
 .check-item.ok {
@@ -79,103 +65,23 @@
 }
 .check-item.no .dot { background: #d9534f; }
 
-.ibcs-summary {
-  margin-top: 0.25rem;
-  color: #38424d;
-  font-size: 0.95rem;
-}
-
-/* ===== Title suggestion (LLM) ===== */
 .suggested-title {
   background: #f7fff7;
   border: 1px solid #cfead4;
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 0.75rem 1rem;
   font-weight: 600;
   color: #1f3a2c;
 }
 
-/* Loading state inside tab */
-.loading-text {
-  color: #465266;
-  font-style: italic;
-}
-
-/* Existing cards (you had these) */
-.suggestion-card {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  background: #fff;
-  border: 1px solid #e6eaf2;
-  border-radius: 10px;
-  padding: 0.9rem 1rem;
-  margin-bottom: 0.75rem;
-}
-
-.suggestion-text {
-  font-weight: 600;
-  color: #1f2937;
-}
-
-.suggestion-meta {
-  font-size: 0.85rem;
-  color: #6b7280;
-  margin-top: 0.25rem;
-}
-
-.badge {
-  display: inline-block;
-  padding: 0.2rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  background: #f1f6ff;
-  color: #003399;
-  border: 1px solid #e0e8ff;
-}
-
-.suggestion-actions {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.btn-copy,
-.btn-apply {
+.error {
+  background: #fdecea;
+  border: 1px solid #f5c2c0;
+  color: #b91c1c;
+  padding: 0.75rem 1rem;
   border-radius: 8px;
-  padding: 0.45rem 0.7rem;
-  font-size: 0.9rem;
   font-weight: 600;
-  cursor: pointer;
-  border: 1px solid transparent;
-}
-
-.btn-copy {
-  background: #fff;
-  color: #003399;
-  border-color: #e0e8ff;
-}
-.btn-copy:hover { background: #f1f6ff; }
-
-.btn-apply {
-  background: #f28c28;
-  color: #fff;
-  border: none;
-}
-.btn-apply:hover { background: #d97700; }
-
-/* Mobile tweaks */
-@media (max-width: 600px) {
-  .title-suggestion {
-    padding: 0.75rem;
-    min-height: 240px;
-  }
-  .suggestion-card {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .suggestion-actions {
-    justify-content: flex-end;
-  }
+  font-family: 'Inter', sans-serif;
+  line-height: 1.4;
+  margin-top: 1rem;
 }

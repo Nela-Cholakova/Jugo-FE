@@ -21,15 +21,32 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
 
     try {
       const result = await analyzeStream(file, (msg) => {
-        onStreamLog(msg); // Send log to parent
+        onStreamLog(msg);
       });
+      // const result = null;
 
-      onStreamFinish(result); // Send final JSON result to parent
+      // --- JSON parse / malformed / empty result check ---
+      if (!result || typeof result !== "object") {
+        onStreamFinish({
+          error:
+            "The analyzer failed to process the image. Please try again or upload a clearer dashboard.",
+        });
+        return;
+      }
+
+      onStreamFinish(result); // valid JSON → send final result
     } catch (err) {
+      console.error("Analyze stream failed:", err);
+
       onStreamLog(`❌ ${err.message}`);
-      onStreamFinish(null);
+
+      onStreamFinish({
+        error:
+          "The analyzer failed to process the image. Please try again or ensure the image is valid.",
+      });
     }
   };
+
 
   const handleFileChange = (e) => handleFile(e.target.files?.[0]);
 
