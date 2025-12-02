@@ -1,42 +1,47 @@
 import React, { useState, useRef } from "react";
 import "./css/UploadPanel.css";
+import { analyzeStream } from "../api/analyzeStream";
 
-const UploadPanel = ({ onUpload }) => {
+const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
   const [preview, setPreview] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const inputRef = useRef(null);
 
-  const handleFile = (file) => {
+  const handleFile = async (file) => {
     if (!file) return;
 
     const previewUrl = URL.createObjectURL(file);
     setPreview(previewUrl);
 
-    // ✅ Send only the file object upward
-    onUpload(file);
+    onStreamStart(); // Notify parent that streaming starts
+
+    try {
+      const result = await analyzeStream(file, (msg) => {
+        onStreamLog(msg); // Send log to parent
+      });
+
+      onStreamFinish(result); // Send final JSON result to parent
+    } catch (err) {
+      onStreamLog(`❌ ${err.message}`);
+      onStreamFinish(null);
+    }
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    handleFile(file);
-  };
+  const handleFileChange = (e) => handleFile(e.target.files?.[0]);
 
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
-    }
+    if (e.type === "dragenter" || e.type === "dragover") setDragActive(true);
+    else if (e.type === "dragleave") setDragActive(false);
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    const file = e.dataTransfer.files?.[0];
-    handleFile(file);
+    handleFile(e.dataTransfer.files?.[0]);
   };
 
   return (
@@ -65,9 +70,22 @@ const UploadPanel = ({ onUpload }) => {
             </label>
           </>
         ) : (
-          <img src={preview} alt="Uploaded preview" className="preview-image" />
+          <img
+            src={preview}
+            alt="Uploaded preview"
+            className="preview-image"
+            onClick={() => setModalOpen(true)}
+          />
         )}
       </div>
+
+      {modalOpen && (
+        <div className="image-modal-backdrop" onClick={() => setModalOpen(false)}>
+          <div className="image-modal-content" onClick={(e) => e.stopPropagation()}>
+            <img src={preview} alt="Full view" />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

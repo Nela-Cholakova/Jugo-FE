@@ -24,13 +24,13 @@
 }
 
 .header-left .logo {
-  height: 100px;
+  height: 50px;
   width: auto;
   object-fit: contain;
 }
 
 .header-right h1 {
-  font-size: 2.5rem;
+  font-size: 2rem;
   color: #16345f;
   font-weight: 700;
   text-align: right;
@@ -56,7 +56,7 @@
   display: flex;
   flex-direction: row; 
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: stretch;      /* ✅ MATCH HEIGHTS */
   flex: 1;
   padding: 2rem 3rem;
   gap: 2rem;
@@ -65,16 +65,20 @@
 
 /* LEFT SECTION */
 .left-section {
-  flex: 1 1 40%;
-  min-width: 300px;
+  flex: 0 0 auto;           /* do NOT stretch */
+  max-width: 320px;         /* limit the white panel width */
+  width: 100%;              /* allow responsiveness */
+  
   display: flex;
   justify-content: center;
-  align-items: start;
+  align-items: flex-start;
+
   background-color: #ffffff;
   border-right: 2px solid #e5e5e5;
-  padding: 1rem 1rem 1rem 1rem;
+  padding: 1rem;
   box-sizing: border-box;
 }
+
 
 
 /* RIGHT SECTION */
@@ -84,6 +88,9 @@
   background-color: #ffffff;
   padding-left: 2rem;
   box-sizing: border-box;
+  padding: 1rem 1rem 1rem 2rem;   /* equal vertical padding */
+  display: flex;
+  flex-direction: column; 
 }
 
 /* Medium screens (tablets, laptops <1200px) */

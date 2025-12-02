@@ -3,7 +3,7 @@
   border: 1px solid #eee;
   border-radius: 12px;
   padding: 1rem;
-  min-height: 300px;
+  min-height: auto;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   font-family: "Prata", serif; /* match app font */
 }

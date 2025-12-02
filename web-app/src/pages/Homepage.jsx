@@ -1,46 +1,17 @@
 import React, { useState } from "react";
 import UploadPanel from "../components/UploadPanel";
 import TabsSection from "../components/TabsSection";
-import { analyzeChart } from "../api/analyze";
 import "./Homepage.css";
 import logo from "../assets/jugo-logo.png";
 
 const Homepage = () => {
   const [uploadedImage, setUploadedImage] = useState(null);
   const [analysisResult, setAnalysisResult] = useState(null);
+  const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  // called when a file is selected or dropped
-  const handleUpload = async (file) => {
-    if (!file) return;
-
-    // ✅ Create preview (just for display)
-    const fileUrl = URL.createObjectURL(file);
-    setUploadedImage(fileUrl);
-
-    // ✅ Upload original file to backend
-    setLoading(true);
-    setError(null);
-
-    console.log("📁 Uploading file:", file.name, file.type, file.size / 1024, "KB");
-
-    try {
-      const result = await analyzeChart(file); // POST /analyze
-      console.log("✅ Backend result:", result);
-      setAnalysisResult(result);
-    } catch (err) {
-      console.error("❌ Error analyzing image:", err);
-      setError("Failed to analyze image.");
-      setAnalysisResult(null);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div className="homepage-wrapper">
-      {/* === HEADER === */}
       <header className="header">
         <div className="header-top">
           <div className="header-left">
@@ -53,28 +24,36 @@ const Homepage = () => {
 
         <div className="rule-box">
           <p>
-            <strong>IBCS Rule — Standardized Titles</strong> requires titles to clearly state {" "}
-            <strong>What</strong> the chart
-            shows, <strong>When</strong> the data applies, and{" "}
-            <strong>Who</strong> it refers to.
+            <strong>IBCS Rule — Standardized Titles</strong> requires titles to clearly state{" "}
+            <strong>What</strong>, <strong>When</strong>, and <strong>Who</strong>.
           </p>
         </div>
       </header>
 
-      {/* === MAIN === */}
       <div className="homepage-container">
-        {/* LEFT SIDE — Upload */}
         <div className="left-section">
-          <UploadPanel onUpload={handleUpload} />
-          {error && <p className="error-text">{error}</p>}
+          <UploadPanel
+            onStreamStart={() => {
+              setLoading(true);
+              setLogs([]);
+              setAnalysisResult(null);
+            }}
+            onStreamLog={(msg) => setLogs((prev) => [...prev, msg])}
+            onStreamFinish={(result) => {
+              setAnalysisResult(result);
+              setLoading(false);
+            }}
+            onImagePreview={(url) => setUploadedImage(url)}
+          />
+
         </div>
 
-        {/* RIGHT SIDE — Results */}
         <div className="right-section">
           <TabsSection
             uploadedImage={uploadedImage}
             analysisResult={analysisResult}
             loading={loading}
+            logs={logs}
           />
         </div>
       </div>
