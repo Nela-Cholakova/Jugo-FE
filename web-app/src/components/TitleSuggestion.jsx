@@ -3,7 +3,9 @@ import "./css/TitleSuggestion.css";
 
 const TitleSuggestion = ({ analysisResult, loading, logs, disclaimer }) => {
 
-  // 🔄 LOADING
+  // ============================================
+  // LOADING
+  // ============================================
   if (loading) {
     return (
       <div className="title-suggestion">
@@ -20,7 +22,9 @@ const TitleSuggestion = ({ analysisResult, loading, logs, disclaimer }) => {
     );
   }
 
-  // No image yet
+  // ============================================
+  // NO ANALYSIS YET
+  // ============================================
   if (!analysisResult) {
     return (
       <div className="title-suggestion">
@@ -29,20 +33,27 @@ const TitleSuggestion = ({ analysisResult, loading, logs, disclaimer }) => {
     );
   }
 
-  // ❌ ERROR — SHOW ONLY ERROR MESSAGE
-  if (analysisResult.error) {
+  // ============================================
+  // UNIVERSAL ERROR HANDLER (100% GUARANTEED)
+  // This CATCHES ANY error-like text from backend.
+  // ============================================
+  const extractedError =
+    analysisResult?.error ||
+    analysisResult?.disclaimer ||
+    analysisResult?.interpretation ||
+    disclaimer;
+
+  if (extractedError) {
     return (
       <div className="title-suggestion">
-        <p className="error">
-          {analysisResult.disclaimer ||
-            disclaimer ||
-            analysisResult.error}
-        </p>
+        <p className="error">{extractedError}</p>
       </div>
     );
   }
 
-  // -------------- SUCCESS PATH --------------
+  // ============================================
+  // SUCCESS PATH (ONLY if NO ERROR EXISTS)
+  // ============================================
   const suggested = analysisResult.llm_suggested_title || "";
   const ibcs = analysisResult.llm_ibcs_check || {
     what: false,

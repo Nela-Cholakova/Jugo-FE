@@ -62,16 +62,19 @@ const Homepage = () => {
                 }
 
                 // If backend returned an error (not a dashboard, OCR empty, etc.)
-                if (result.error) {
+                if (result.error || result.disclaimer || result.interpretation) {
                   const msg =
                     result.disclaimer ||
                     result.interpretation ||
-                    result.error;
+                    result.error ||
+                    "Unknown analysis error";
 
+                  // Set chatbot first message IMMEDIATELY
                   setFirstBotMessage(msg);
 
+                  // Set analysis result error mode
                   setAnalysisResult({
-                    error: result.error,
+                    error: true,          // <— IMPORTANT: always truthy
                     disclaimer: msg,
                     ocr_text: result.ocr_text || [],
                     ocr_combined: result.ocr_combined || "",
@@ -79,6 +82,7 @@ const Homepage = () => {
 
                   return;
                 }
+
 
                 // Success: full data
                 setAnalysisResult(result);

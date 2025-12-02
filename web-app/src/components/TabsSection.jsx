@@ -35,12 +35,13 @@ const TabsSection = ({
       <div className="tabs-content">
         {activeTab === "title" && (
           <TitleSuggestion
-            analysisResult={analysisResult}
+            analysisResult={analysisResult?.error ? { error: analysisResult.error, disclaimer: firstBotMessage } : analysisResult}
             loading={loading}
             logs={logs}
             disclaimer={firstBotMessage}
           />
         )}
+
 
         {activeTab === "chat" && (
           <ChatBot
