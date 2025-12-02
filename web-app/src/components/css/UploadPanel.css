@@ -1,20 +1,21 @@
 .upload-panel {
   background-color: #ffffff;
   border: 2px dashed #f28c28;
-  border-radius: 15px;
-  padding: 2rem;
+  border-radius: 12px;
+  padding: 1.2rem;         
   text-align: center;
   width: 100%;
-  max-width: 400px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  margin-top: 2rem;
-  margin-bottom: 2rem;
+  max-width: 240px;    
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  margin-top: 1rem;
+  margin-bottom: 1rem;
 }
 
 .upload-panel h3 {
   color: #16345f;
   margin-bottom: 1rem;
-  font-size: 2rem;
+  font-size: 1.5rem;
+  margin-top: 0;
 }
 
 .upload-panel p {
@@ -28,7 +29,17 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 250px;
+  height: 160px;
+  border: 2px dashed #bbb;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  transition: 0.2s;
+}
+
+.upload-box.drag-active {
+  border-color: #16345f;
+  background: rgba(107, 70, 193, 0.08);
 }
 
 .upload-button {
@@ -48,20 +59,52 @@
 
 .preview-image {
   max-width: 100%;
-  max-height: 250px;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.preview-image:hover {
+  opacity: 0.8;
+}
+
+.image-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  padding: 20px; /* Allows margin so image never touches edges */
+  box-sizing: border-box;
+  overflow: auto; /* if image is too tall, scroll */
+}
+
+.image-modal-content {
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.image-modal-content img {
+  max-width: 95vw;  /* stays inside viewport */
+  max-height: 95vh; /* stays inside viewport */
   object-fit: contain;
   border-radius: 10px;
+  animation: fadeIn 0.2s ease;
+  cursor: zoom-in;
 }
 
-.upload-box {
-  border: 2px dashed #bbb;
-  padding: 20px;
-  border-radius: 10px;
-  text-align: center;
-  transition: .2s;
-}
-
-.upload-box.drag-active {
-  border-color: #16345f;
-  background: rgba(107, 70, 193, 0.08);
+/* Optional fade-in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
 }

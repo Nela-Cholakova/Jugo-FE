@@ -1,46 +1,22 @@
 import React, { useState } from "react";
 import UploadPanel from "../components/UploadPanel";
 import TabsSection from "../components/TabsSection";
-import { analyzeChart } from "../api/analyze";
 import "./Homepage.css";
 import logo from "../assets/jugo-logo.png";
 
 const Homepage = () => {
   const [uploadedImage, setUploadedImage] = useState(null);
   const [analysisResult, setAnalysisResult] = useState(null);
+  const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
-  // called when a file is selected or dropped
-  const handleUpload = async (file) => {
-    if (!file) return;
-
-    // ✅ Create preview (just for display)
-    const fileUrl = URL.createObjectURL(file);
-    setUploadedImage(fileUrl);
-
-    // ✅ Upload original file to backend
-    setLoading(true);
-    setError(null);
-
-    console.log("📁 Uploading file:", file.name, file.type, file.size / 1024, "KB");
-
-    try {
-      const result = await analyzeChart(file); // POST /analyze
-      console.log("✅ Backend result:", result);
-      setAnalysisResult(result);
-    } catch (err) {
-      console.error("❌ Error analyzing image:", err);
-      setError("Failed to analyze image.");
-      setAnalysisResult(null);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Store the first ChatBot message (LLM summary / error explanation)
+  const [firstBotMessage, setFirstBotMessage] = useState(null);
 
   return (
     <div className="homepage-wrapper">
-      {/* === HEADER === */}
+
+      {/* HEADER */}
       <header className="header">
         <div className="header-top">
           <div className="header-left">
@@ -53,32 +29,84 @@ const Homepage = () => {
 
         <div className="rule-box">
           <p>
-            <strong>IBCS Rule — Standardized Titles</strong> requires titles to clearly state {" "}
-            <strong>What</strong> the chart
-            shows, <strong>When</strong> the data applies, and{" "}
-            <strong>Who</strong> it refers to.
+            <strong>IBCS Rule B — Standardized Titles</strong> requires every title to clearly state{" "}
+            <strong>Who</strong> the data refers to, <strong>What</strong> is being measured, and{" "}
+            <strong>When</strong> the time period applies.
           </p>
         </div>
       </header>
 
-      {/* === MAIN === */}
-      <div className="homepage-container">
-        {/* LEFT SIDE — Upload */}
-        <div className="left-section">
-          <UploadPanel onUpload={handleUpload} />
-          {loading && <p className="loading-text">Analyzing image...</p>}
-          {error && <p className="error-text">{error}</p>}
-        </div>
+      {/* MAIN */}
+      <div className="page-content">
+        <div className="homepage-container">
 
-        {/* RIGHT SIDE — Results */}
-        <div className="right-section">
-          <TabsSection
-            uploadedImage={uploadedImage}
-            analysisResult={analysisResult}
-            loading={loading}
-          />
+          {/* LEFT SECTION */}
+          <div className="left-section">
+            <UploadPanel
+              onStreamStart={() => {
+                setLoading(true);
+                setLogs([]);
+                setAnalysisResult(null);
+                setFirstBotMessage(null);
+              }}
+              onStreamLog={(msg) => setLogs((prev) => [...prev, msg])}
+              onStreamFinish={(result) => {
+                setLoading(false);
+
+                // If JSON parsing failed
+                if (!result) {
+                  setAnalysisResult({
+                    error: firstBotMessage || "Unknown analysis error",
+                  });
+                  return;
+                }
+
+                // If backend returned an error (not a dashboard, OCR empty, etc.)
+                if (result.error) {
+                  const msg =
+                    result.disclaimer ||
+                    result.interpretation ||
+                    result.error;
+
+                  setFirstBotMessage(msg);
+
+                  setAnalysisResult({
+                    error: result.error,
+                    disclaimer: msg,
+                    ocr_text: result.ocr_text || [],
+                    ocr_combined: result.ocr_combined || "",
+                  });
+
+                  return;
+                }
+
+                // Success: full data
+                setAnalysisResult(result);
+              }}
+              onImagePreview={(url) => setUploadedImage(url)}
+            />
+          </div>
+
+          {/* RIGHT SECTION */}
+          <div className="right-section">
+            <TabsSection
+              uploadedImage={uploadedImage}
+              analysisResult={analysisResult}
+              loading={loading}
+              logs={logs}
+              firstBotMessage={firstBotMessage}
+              setFirstBotMessage={setFirstBotMessage}
+            />
+          </div>
+
         </div>
       </div>
+
+      {/* FOOTER */}
+      <footer className="footer">
+        © 2025 JUGO Data Experts — Automated Title Compliance
+      </footer>
+
     </div>
   );
 };
