@@ -9,6 +9,7 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   margin-top: 1rem;
   margin-bottom: 1rem;
+  transition: padding 0.3s ease, border 0.3s ease, border-radius 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, max-width 0.3s ease;
 }
 
 .upload-panel h3 {
@@ -16,12 +17,21 @@
   margin-bottom: 1rem;
   font-size: 1.5rem;
   margin-top: 0;
+  transition: opacity 0.3s ease, font-size 0.3s ease;
 }
 
 .upload-panel p {
   color: #16345f;
   margin-bottom: 1rem;
   font-size: 1.2rem;
+  transition: font-size 0.3s ease, margin 0.3s ease;
+}
+
+.upload-helper-text {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  color: #666;
+  font-weight: 500;
 }
 
 .upload-box {
@@ -34,7 +44,7 @@
   padding: 20px;
   border-radius: 10px;
   text-align: center;
-  transition: 0.2s;
+  transition: all 0.3s ease;
 }
 
 .upload-box.drag-active {
@@ -50,7 +60,7 @@
   border-radius: 8px;
   margin-top: 1rem;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, padding 0.3s ease, font-size 0.3s ease, border-radius 0.3s ease, margin 0.3s ease;
 }
 
 .upload-button:hover {
@@ -63,7 +73,7 @@
   object-fit: contain;
   border-radius: 8px;
   cursor: pointer;
-  transition: 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 
 .preview-image:hover {
@@ -119,10 +129,16 @@
     box-shadow: none;
     background: transparent;
     max-width: 100%;
+    display: flex;
+    flex-direction: column;
   }
 
   .upload-panel h3 {
     display: none; /* Hide heading on mobile */
+  }
+
+  .upload-helper-text {
+    display: none; /* Hide this one on mobile since TitleSuggestion shows it */
   }
 
   .upload-box {
@@ -134,10 +150,12 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 0.5rem;
     background-color: #fff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     transition: all 0.2s ease;
+    order: 1; /* Make sure it appears first */
   }
 
   .upload-box.drag-active {
@@ -146,10 +164,7 @@
   }
 
   .upload-box p {
-    font-size: 0.95rem;
-    margin: 0;
-    color: #666;
-    flex: 1;
+    display: none; /* Hide "Drag & Drop" text on mobile */
   }
 
   .upload-button {
@@ -169,10 +184,12 @@
     align-items: center;
     gap: 0.5rem;
     flex: 1;
+    transition: opacity 0.3s ease;
   }
 
   .file-icon {
     font-size: 1.2rem;
+    transition: font-size 0.3s ease;
   }
 
   .file-name {
@@ -182,6 +199,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 150px;
+    transition: font-size 0.3s ease;
   }
 
   .mobile-change-btn {
@@ -200,7 +218,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.3s ease;
+    transition: background-color 0.3s ease, padding 0.3s ease, font-size 0.3s ease;
   }
 
   .camera-button:hover {
@@ -211,6 +229,8 @@
     display: flex;
     gap: 0.5rem;
     align-items: center;
+    width: 100%;
+    justify-content: space-between;
   }
 
   .image-modal-backdrop {

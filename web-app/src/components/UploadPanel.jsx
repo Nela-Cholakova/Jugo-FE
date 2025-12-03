@@ -142,6 +142,8 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
         )}
       </div>
 
+      <p className="upload-helper-text">Upload a dashboard to get started.</p>
+
       {modalOpen && (
         <div className="image-modal-backdrop" onClick={() => setModalOpen(false)}>
           <div className="image-modal-content" onClick={(e) => e.stopPropagation()}>

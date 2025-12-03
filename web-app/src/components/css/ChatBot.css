@@ -23,6 +23,7 @@
   line-height: 1.35;
   font-size: 0.95rem;
   word-break: break-word;
+  transition: max-width 0.3s ease, padding 0.3s ease, font-size 0.3s ease;
 }
 
 /* User bubble */
@@ -48,6 +49,7 @@
   gap: 0.6rem;
   margin-top: 0.75rem;
   color: #333;
+  transition: margin-top 0.3s ease, gap 0.3s ease;
 }
 
 .chat-input input:hover {
@@ -63,6 +65,7 @@
   font-size: 0.95rem;
   background: #fff;
   color: #333;
+  transition: padding 0.3s ease, font-size 0.3s ease, border-color 0.3s ease;
 }
 
 .chat-input input:focus {
@@ -83,6 +86,7 @@
   cursor: pointer;
   background: #eb6209;
   color: #fff;
+  transition: background-color 0.3s ease, padding 0.3s ease, font-size 0.3s ease;
 }
 
 .chat-input button:hover {
@@ -90,13 +94,34 @@
 }
 
 /* Mobile tweaks */
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .chat-bot {
-    min-height: 320px;
-    padding: 0.75rem;
+    min-height: 280px;
+    padding: 0.5rem;
   }
+
+  .chat-window {
+    padding: 0.25rem 0;
+    gap: 0.4rem;
+  }
+
   .chat-message {
-    max-width: 85%;
+    max-width: 90%;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .chat-input {
+    margin-top: 0.5rem;
+  }
+
+  .chat-input input {
+    padding: 0.65rem 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .chat-input button {
+    padding: 0 0.9rem;
     font-size: 0.9rem;
   }
 }

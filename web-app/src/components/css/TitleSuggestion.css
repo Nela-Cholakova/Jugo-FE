@@ -19,10 +19,12 @@
   font-family: 'Inter', sans-serif;
   margin-top: 0;
   color: #333;
+  transition: font-size 0.3s ease, margin 0.3s ease;
 }
 
 .title-suggestion h3:nth-of-type(2) {
   margin-top: 2rem;  
+  transition: margin-top 0.3s ease;
 }
 
 .ibcs-checklist {
@@ -30,6 +32,7 @@
   gap: 0.6rem;
   margin: 0.2rem 0 0.5rem;
   flex-wrap: wrap;
+  transition: gap 0.3s ease, margin 0.3s ease;
 }
 
 .check-item {
@@ -42,6 +45,7 @@
   font-size: 0.95rem;
   color: #263445;
   background: #fff;
+  transition: padding 0.3s ease, font-size 0.3s ease;
 }
 
 .check-item .dot {
@@ -72,6 +76,7 @@
   padding: 0.75rem 1rem;
   font-weight: 600;
   color: #1f3a2c;
+  transition: padding 0.3s ease, font-size 0.3s ease;
 }
 
 .error {
@@ -84,4 +89,46 @@
   font-family: 'Inter', sans-serif;
   line-height: 1.4;
   margin-top: 1rem;
+  transition: padding 0.3s ease, font-size 0.3s ease, margin-top 0.3s ease;
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .title-suggestion {
+    padding: 0.5rem;
+  }
+
+  .title-suggestion h3 {
+    font-size: 1.05rem;
+    margin: 0.6rem 0 0.3rem;
+  }
+
+  .title-suggestion h3:nth-of-type(2) {
+    margin-top: 1.5rem;
+  }
+
+  .ibcs-checklist {
+    gap: 0.4rem;
+    margin: 0.3rem 0 0.4rem;
+  }
+
+  .check-item {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .suggested-title {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .error {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+  }
+
+  .ibcs-summary {
+    font-size: 0.9rem;
+  }
 }
