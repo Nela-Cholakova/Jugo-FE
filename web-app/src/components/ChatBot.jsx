@@ -3,13 +3,13 @@ import "./css/ChatBot.css";
 import { ruleCheckTitle } from "../api/analyze";
 import { chatAsk } from "../api/chat";
 
-const ChatBot = ({ analysisResult, onFirstBotMessage }) => {
+const ChatBot = ({ analysisResult }) => {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [checking, setChecking] = useState(false);
   const [chatting, setChatting] = useState(false);
 
-  // Build context
+  // Build context (MATCHES BACKEND FIELDS)
   const chatContext = useMemo(() => {
     if (!analysisResult || analysisResult.error) return null;
 
@@ -29,23 +29,23 @@ const ChatBot = ({ analysisResult, onFirstBotMessage }) => {
   }, [analysisResult]);
 
   // ======================================
-  // FIRST MESSAGE → impact TitleSuggestion
+  // FIRST MESSAGE → feeds TitleSuggestion
   // ======================================
   useEffect(() => {
     if (!analysisResult) return;
 
-    // ❌ ERROR CASE — send only backend message
+    // ❌ ERROR CASE — correct fields
     if (analysisResult.error) {
       const msg =
-        analysisResult.disclaimer ||
-        analysisResult.interpretation ||
-        analysisResult.error;
+        analysisResult.llm_interpretation ||
+        analysisResult.error ||
+        "This image could not be analyzed.";
 
-      if (onFirstBotMessage) onFirstBotMessage(msg);
+      // if (onFirstBotMessage) onFirstBotMessage(msg);
       return;
     }
 
-    // SUCCESS — generate summary
+    // ✅ SUCCESS — generate summary
     const {
       llm_interpretation,
       llm_suggested_title,
@@ -72,7 +72,7 @@ const ChatBot = ({ analysisResult, onFirstBotMessage }) => {
       return [...prev, { sender: "bot", text }];
     });
 
-    if (onFirstBotMessage) onFirstBotMessage(text);
+    // if (onFirstBotMessage) onFirstBotMessage(text);
   }, [analysisResult]);
 
   // ======================================
