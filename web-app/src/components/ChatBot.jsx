@@ -29,23 +29,23 @@ const ChatBot = ({ analysisResult }) => {
   }, [analysisResult]);
 
   // ======================================
-  // FIRST MESSAGE → feeds TitleSuggestion
+  // FIRST MESSAGE → CONVERSATIONAL FORMAT
   // ======================================
   useEffect(() => {
     if (!analysisResult) return;
 
-    // ❌ ERROR CASE — correct fields
+    // ❌ ERROR CASE
     if (analysisResult.error) {
       const msg =
         analysisResult.llm_interpretation ||
         analysisResult.error ||
-        "This image could not be analyzed.";
+        "I couldn't analyze this image. It doesn't appear to be a dashboard.";
 
-      // if (onFirstBotMessage) onFirstBotMessage(msg);
+      setMessages([{ sender: "bot", text: msg }]);
       return;
     }
 
-    // ✅ SUCCESS — generate summary
+    // ✅ SUCCESS — Build conversational message
     const {
       llm_interpretation,
       llm_suggested_title,
@@ -53,26 +53,41 @@ const ChatBot = ({ analysisResult }) => {
       ocr_combined,
     } = analysisResult;
 
-    const summaryParts = [];
-    if (llm_interpretation) summaryParts.push(llm_interpretation);
-    if (llm_ibcs_check?.summary)
-      summaryParts.push(`IBCS: ${llm_ibcs_check.summary}`);
-    if (llm_suggested_title)
-      summaryParts.push(`Suggested title: "${llm_suggested_title}"`);
+    // Format IBCS check as conversational bullet points
+    const ibcsStatus = [];
+    if (llm_ibcs_check) {
+      const { what, when, who_where } = llm_ibcs_check;
+      ibcsStatus.push(`✅ WHO/WHERE: ${who_where ? "Present" : "Missing"}`);
+      ibcsStatus.push(`✅ WHAT: ${what ? "Present" : "Missing"}`);
+      ibcsStatus.push(`✅ WHEN: ${when ? "Present" : "Missing"}`);
+    }
 
-    const text =
-      summaryParts.join("\n\n") ||
-      `I analyzed the chart but don't have a detailed summary. Combined text: ${
-        ocr_combined || "(none)"
-      }`;
+    // Build the message
+    const messageParts = [];
+    
+    // Main interpretation
+    if (llm_interpretation) {
+      messageParts.push(llm_interpretation);
+    }
 
-    setMessages((prev) => {
-      const lastBot = [...prev].reverse().find((m) => m.sender === "bot");
-      if (lastBot && lastBot.text === text) return prev;
-      return [...prev, { sender: "bot", text }];
-    });
+    // IBCS compliance summary (from LLM's conversational summary)
+    if (llm_ibcs_check?.summary) {
+      messageParts.push(`\n${llm_ibcs_check.summary}`);
+    }
 
-    // if (onFirstBotMessage) onFirstBotMessage(text);
+    // Suggested improvement (only if there are issues)
+    const allComplete = llm_ibcs_check?.what && llm_ibcs_check?.when && llm_ibcs_check?.who_where;
+    if (llm_suggested_title && !allComplete) {
+      messageParts.push(`\n💡 Suggested improvement: "${llm_suggested_title}"`);
+    } else if (llm_suggested_title && allComplete) {
+      messageParts.push(`\n✨ Here's a polished version: "${llm_suggested_title}"`);
+    }
+
+    const text = messageParts.length > 0
+      ? messageParts.join("\n")
+      : `I analyzed the chart. The text I found was: "${ocr_combined || "(none)"}"`;
+
+    setMessages([{ sender: "bot", text }]);
   }, [analysisResult]);
 
   // ======================================
@@ -93,16 +108,20 @@ const ChatBot = ({ analysisResult }) => {
       const res = await ruleCheckTitle({ title_text: titleText });
       const rule = res.llm_ibcs_check || res.rule_checker || res;
 
+      // Format nicely
+      const status = [];
+      status.push(`WHO/WHERE: ${rule.who_where ? "✅" : "❌"}`);
+      status.push(`WHAT: ${rule.what ? "✅" : "❌"}`);
+      status.push(`WHEN: ${rule.when ? "✅" : "❌"}`);
+
       appendMessage(
         "bot",
-        `IBCS check for "${titleText}":\nWhat: ${
-          rule.what ? "✅" : "❌"
-        }, When: ${rule.when ? "✅" : "❌"}, Who/Where: ${
-          rule.who_where ? "✅" : "❌"
-        }\n${rule.summary || "No additional comments."}`
+        `IBCS analysis for "${titleText}":\n\n${status.join("\n")}\n\n${
+          rule.summary || "No additional feedback."
+        }`
       );
     } catch (err) {
-      appendMessage("bot", "Sorry, I couldn't check that title.");
+      appendMessage("bot", "Sorry, I couldn't check that title. Please try again.");
     } finally {
       setChecking(false);
     }
@@ -131,23 +150,40 @@ const ChatBot = ({ analysisResult }) => {
         }));
 
       const res = await chatAsk(serverMessages, chatContext || {});
-      appendMessage("bot", res?.answer || "(no answer)");
+      appendMessage("bot", res?.answer || "I'm not sure how to respond to that.");
     } catch (err) {
       appendMessage(
         "bot",
-        "Sorry, I couldn't answer that. Try asking about the dashboard title or IBCS rules."
+        "Sorry, I encountered an error. Try asking about the dashboard title or IBCS compliance."
       );
     } finally {
       setChatting(false);
     }
   };
 
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
   return (
     <div className="chat-bot">
       <div className="chat-window">
+        {messages.length === 0 && (
+          <div className="chat-message bot">
+            👋 Hi! Upload a dashboard image and I'll analyze its title for IBCS compliance.
+          </div>
+        )}
         {messages.map((msg, i) => (
           <div key={i} className={`chat-message ${msg.sender}`}>
-            {msg.text}
+            {msg.text.split('\n').map((line, j) => (
+              <React.Fragment key={j}>
+                {line}
+                {j < msg.text.split('\n').length - 1 && <br />}
+              </React.Fragment>
+            ))}
           </div>
         ))}
       </div>
@@ -156,10 +192,12 @@ const ChatBot = ({ analysisResult }) => {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask something..."
+          onKeyPress={handleKeyPress}
+          placeholder="Ask me about the dashboard..."
+          disabled={checking || chatting}
         />
-        <button onClick={handleSend} disabled={checking || chatting}>
-          {checking ? "Checking..." : chatting ? "Thinking..." : "Send"}
+        <button onClick={handleSend} disabled={checking || chatting || !input.trim()}>
+          {checking ? "⏳" : chatting ? "💭" : "Send"}
         </button>
       </div>
     </div>
