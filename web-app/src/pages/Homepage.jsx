@@ -101,7 +101,7 @@ const Homepage = () => {
 
       {/* FOOTER */}
       <footer className="footer">
-        © 2025 JUGO Data Experts — Automated Title Compliance
+        © 2025 JUGO — Automated Title Compliance
       </footer>
 
     </div>
