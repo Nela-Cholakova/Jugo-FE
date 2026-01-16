@@ -8,9 +8,8 @@ const TabsSection = ({
   analysisResult,
   loading,
   logs,
-  firstBotMessage,
-  setFirstBotMessage,
 }) => {
+
   const [activeTab, setActiveTab] = useState("title");
 
   return (
@@ -35,19 +34,14 @@ const TabsSection = ({
       <div className="tabs-content">
         {activeTab === "title" && (
           <TitleSuggestion
-            analysisResult={analysisResult?.error ? { error: analysisResult.error, disclaimer: firstBotMessage } : analysisResult}
+            analysisResult={analysisResult}
             loading={loading}
             logs={logs}
-            disclaimer={firstBotMessage}
           />
         )}
 
-
         {activeTab === "chat" && (
-          <ChatBot
-            analysisResult={analysisResult}
-            onFirstBotMessage={setFirstBotMessage}
-          />
+          <ChatBot analysisResult={analysisResult} />
         )}
       </div>
 

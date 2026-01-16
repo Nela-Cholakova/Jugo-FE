@@ -10,9 +10,6 @@ const Homepage = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Store the first ChatBot message (LLM summary / error explanation)
-  const [firstBotMessage, setFirstBotMessage] = useState(null);
-
   return (
     <div className="homepage-wrapper">
 
@@ -47,90 +44,45 @@ const Homepage = () => {
                 setLoading(true);
                 setLogs([]);
                 setAnalysisResult(null);
-                setFirstBotMessage(null);
               }}
+
               onStreamLog={(msg) => setLogs((prev) => [...prev, msg])}
+
               onStreamFinish={(result) => {
                 setLoading(false);
 
-                // DEBUG: Log what backend returned
-                console.log("Backend result:", result);
-
-                // If JSON parsing failed
                 if (!result) {
-                  const errorMsg = "Unknown analysis error";
-                  setFirstBotMessage(errorMsg);
-                  setAnalysisResult({
-                    error: errorMsg,
-                  });
+                  const msg = "Unknown analysis error.";
+                  setAnalysisResult({ error: true, llm_interpretation: msg });
                   return;
                 }
 
-                // Check if no text detected in image
-                if (result?.disclaimer?.includes("could not read any text")) {
-                  const msg = "The system could not read any text from the image. This does not appear to be a dashboard title.";
-                  setFirstBotMessage(msg);
+                // ❌ FIXED: Now only true backend errors count
+                if (result.error === true) {
+                  const msg =
+                    result.llm_interpretation ||
+                    result.error ||
+                    "This image could not be analyzed.";
+
                   setAnalysisResult({
                     error: true,
-                    disclaimer: msg,
-                    ocr_text: result.ocr_text || [],
-                    ocr_combined: result.ocr_combined || "",
+                    llm_interpretation: msg,
+                    llm_ibcs_check: result.llm_ibcs_check || {
+                      what: false,
+                      when: false,
+                      who_where: false,
+                      summary: "",
+                    },
+                    llm_suggested_title: "",
+                    raw: result.raw || "",
                   });
-                  return;
-                }
-
-                // If backend returned an error (not a dashboard, OCR empty, etc.)
-                if (result.error || result.disclaimer || result.interpretation) {
-                  const msg =
-                    result.disclaimer ||
-                    result.interpretation ||
-                    result.error ||
-                    "Unknown analysis error";
-
-                  console.log("Setting error state with message:", msg);
-
-                  // Set chatbot first message IMMEDIATELY
-                  setFirstBotMessage(msg);
-
-                  // Set analysis result error mode
-                  const errorState = {
-                    error: true,          // <— IMPORTANT: always truthy
-                    disclaimer: msg,
-                    ocr_text: result.ocr_text || [],
-                    ocr_combined: result.ocr_combined || "",
-                  };
-                  
-                  console.log("Error state being set:", errorState);
-                  setAnalysisResult(errorState);
 
                   return;
                 }
 
-                // Success: full data - generate summary for firstBotMessage
-                const {
-                  llm_interpretation,
-                  llm_suggested_title,
-                  llm_ibcs_check,
-                  ocr_combined,
-                } = result;
-
-                const summaryParts = [];
-                if (llm_interpretation) summaryParts.push(llm_interpretation);
-                if (llm_ibcs_check?.summary)
-                  summaryParts.push(`IBCS: ${llm_ibcs_check.summary}`);
-                if (llm_suggested_title)
-                  summaryParts.push(`Suggested title: "${llm_suggested_title}"`);
-
-                const successMessage =
-                  summaryParts.join("\n\n") ||
-                  `I analyzed the chart but don't have a detailed summary. Combined text: ${
-                    ocr_combined || "(none)"
-                  }`;
-
-                setFirstBotMessage(successMessage);
+                // ✅ SUCCESS
                 setAnalysisResult(result);
               }}
-              onImagePreview={(url) => setUploadedImage(url)}
             />
           </div>
 
@@ -141,8 +93,6 @@ const Homepage = () => {
               analysisResult={analysisResult}
               loading={loading}
               logs={logs}
-              firstBotMessage={firstBotMessage}
-              setFirstBotMessage={setFirstBotMessage}
             />
           </div>
 
@@ -151,7 +101,7 @@ const Homepage = () => {
 
       {/* FOOTER */}
       <footer className="footer">
-        © 2025 JUGO Data Experts — Automated Title Compliance
+        © 2025 JUGO — Automated Title Compliance
       </footer>
 
     </div>
