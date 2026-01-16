@@ -7,6 +7,7 @@ const TabsSection = ({
   uploadedImage,
   analysisResult,
   loading,
+  completing,
   logs,
 }) => {
 
@@ -36,6 +37,7 @@ const TabsSection = ({
           <TitleSuggestion
             analysisResult={analysisResult}
             loading={loading}
+            completing={completing}
             logs={logs}
           />
         )}
