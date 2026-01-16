@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import "./css/UploadPanel.css";
 import { analyzeStream } from "../api/analyzeStream";
+import cameraIcon from "../assets/camera-icon.png"; // ✅ NEW IMPORT
 
 const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
   const [preview, setPreview] = useState(null);
@@ -17,15 +18,13 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
     setPreview(previewUrl);
     setFileName(file.name);
 
-    onStreamStart(); // Notify parent that streaming starts
+    onStreamStart();
 
     try {
       const result = await analyzeStream(file, (msg) => {
         onStreamLog(msg);
       });
-      // const result = null;
 
-      // --- JSON parse / malformed / empty result check ---
       if (!result || typeof result !== "object") {
         onStreamFinish({
           error:
@@ -34,10 +33,9 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
         return;
       }
 
-      onStreamFinish(result); // valid JSON → send final result
+      onStreamFinish(result);
     } catch (err) {
       console.error("Analyze stream failed:", err);
-
       onStreamLog(`❌ ${err.message}`);
 
       onStreamFinish({
@@ -46,7 +44,6 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
       });
     }
   };
-
 
   const handleFileChange = (e) => handleFile(e.target.files?.[0]);
 
@@ -79,6 +76,7 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
           <>
             <p>Drag & Drop PNG/JPG</p>
             <div className="upload-actions">
+
               <label className="upload-button">
                 Choose file
                 <input
@@ -89,8 +87,10 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
                   hidden
                 />
               </label>
+
+              {/* ✅ PNG ICON CAMERA BUTTON #1 */}
               <label className="camera-button">
-                📷
+                <img src={cameraIcon} alt="Camera" className="camera-icon" />
                 <input
                   ref={cameraRef}
                   type="file"
@@ -100,6 +100,7 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
                   hidden
                 />
               </label>
+
             </div>
           </>
         ) : (
@@ -110,11 +111,12 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
               className="preview-image"
               onClick={() => setModalOpen(true)}
             />
-            {/* Mobile file name display */}
+
             <div className="mobile-file-display">
               <span className="file-icon">📄</span>
               <span className="file-name">{fileName || "Uploaded image"}</span>
             </div>
+
             <div className="upload-actions">
               <label className="upload-button mobile-change-btn">
                 Change
@@ -126,8 +128,10 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
                   hidden
                 />
               </label>
+
+              {/* ✅ PNG ICON CAMERA BUTTON #2 */}
               <label className="camera-button">
-                📷
+                <img src={cameraIcon} alt="Camera" className="camera-icon" />
                 <input
                   ref={cameraRef}
                   type="file"

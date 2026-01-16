@@ -3,10 +3,11 @@
   flex-direction: column;
   height: 100%;
   width: 100%;
-  margin: 0;   
-  color:#333;     
+  margin: 0;
+  color: #333;
 }
 
+/* HEADER (tab buttons) */
 .tabs-header {
   display: flex;
   gap: 1rem;
@@ -26,12 +27,6 @@
 
 .tabs-header button:hover {
   background-color: #c0c2c6;
-  color: #333;
-}
-
-.tabs-header button.active:hover {
-  background-color: #f28c28;
-  color: white;
 }
 
 .tabs-header button.active {
@@ -39,98 +34,54 @@
   color: white;
 }
 
-.tabs-header button:active {
-  outline: none !important;
-  box-shadow: none !important;
+.tabs-header button.active:hover {
+  background-color: #f28c28;
 }
 
-/* Tabs content (card) */
+/* CONTENT AREA */
 .tabs-content {
   background-color: #f9fafc;
   padding: 1.25rem;
   border-radius: 10px;
   border: 1px solid #eee;
   box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-  flex: 1;           
-  height: auto;
-  min-height: auto;
   display: flex;
   flex-direction: column;
+  max-height: 240px;   
+  min-height: 240px;   
+  overflow: hidden;    
 }
 
-/* Inner wrapper */
-/* .tabs-content > div {
-  flex: 0;             
-  display: block;
-  overflow-y: visible; 
-} */
+/* Ensures ChatBot or TitleSuggestion fills vertical space */
 .tabs-content > div {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: 0;
-}
-
-
-/******** CHATBOT ********/
-
-.chat-bot {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.chat-window {
-  flex: 1;
-  overflow-y: auto;
+  min-height: 0;        /* Required for inner scrolling */
 }
 
 /******** MOBILE ********/
 @media (max-width: 768px) {
   .tabs-section {
-    width: 100%;
-    margin-top: 0;
-    margin-bottom: 0;
-    padding: 1rem;
+    padding: 0;
+    border-radius: 12px;
   }
 
   .tabs-header {
     gap: 0.5rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0;
+    padding: 0.75rem 0.75rem 0;
   }
 
   .tabs-header button {
-    padding: 0.5rem 1rem;
-    font-size: 0.9rem;
     flex: 1;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.9rem;
   }
 
   .tabs-content {
-    height: auto;
-    min-height: 400px;
-    max-height: calc(100vh - 200px);
-    padding: 1rem;
-    overflow-y: auto;
-  }
-
-  .tabs-content > div {
-    flex: 1;
-    overflow-y: visible; /* Allow natural scrolling within parent */
-  }
-
-  .chat-input {
-    margin-top: 0.5rem;
-    padding-top: 0.5rem;
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  .chat-input input {
-    flex: 1;
-  }
-
-  .chat-input button {
-    margin: 0;
-    flex-shrink: 0;
+    padding: 0.75rem;
+    max-height: none;
+    min-height: 350px;
   }
 }

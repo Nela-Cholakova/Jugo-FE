@@ -1,15 +1,24 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./css/ChatBot.css";
 import { ruleCheckTitle } from "../api/analyze";
 import { chatAsk } from "../api/chat";
 
-const ChatBot = ({ analysisResult, onFirstBotMessage }) => {
+const ChatBot = ({ analysisResult }) => {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [checking, setChecking] = useState(false);
   const [chatting, setChatting] = useState(false);
 
-  // Build context
+  const chatEndRef = useRef(null);
+
+  // Auto-scroll to bottom when messages or typing indicator changes
+  useEffect(() => {
+    if (chatEndRef.current) {
+      chatEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, chatting]);
+
+  // Build chat context for LLM
   const chatContext = useMemo(() => {
     if (!analysisResult || analysisResult.error) return null;
 
@@ -28,24 +37,23 @@ const ChatBot = ({ analysisResult, onFirstBotMessage }) => {
     };
   }, [analysisResult]);
 
-  // ======================================
-  // FIRST MESSAGE → impact TitleSuggestion
-  // ======================================
+  /* FIRST BOT MESSAGE */
   useEffect(() => {
     if (!analysisResult) return;
 
-    // ❌ ERROR CASE — send only backend message
     if (analysisResult.error) {
-      const msg =
-        analysisResult.disclaimer ||
-        analysisResult.interpretation ||
-        analysisResult.error;
-
-      if (onFirstBotMessage) onFirstBotMessage(msg);
+      setMessages([
+        {
+          sender: "bot",
+          text:
+            analysisResult.llm_interpretation ||
+            analysisResult.error ||
+            "I couldn't analyze this image.",
+        },
+      ]);
       return;
     }
 
-    // SUCCESS — generate summary
     const {
       llm_interpretation,
       llm_suggested_title,
@@ -53,56 +61,61 @@ const ChatBot = ({ analysisResult, onFirstBotMessage }) => {
       ocr_combined,
     } = analysisResult;
 
-    const summaryParts = [];
-    if (llm_interpretation) summaryParts.push(llm_interpretation);
-    if (llm_ibcs_check?.summary)
-      summaryParts.push(`IBCS: ${llm_ibcs_check.summary}`);
-    if (llm_suggested_title)
-      summaryParts.push(`Suggested title: "${llm_suggested_title}"`);
+    const parts = [];
+    if (llm_interpretation) parts.push(llm_interpretation);
+    if (llm_ibcs_check?.summary) parts.push(llm_ibcs_check.summary);
 
-    const text =
-      summaryParts.join("\n\n") ||
-      `I analyzed the chart but don't have a detailed summary. Combined text: ${
-        ocr_combined || "(none)"
-      }`;
+    const complete =
+      llm_ibcs_check?.what &&
+      llm_ibcs_check?.when &&
+      llm_ibcs_check?.who_where;
 
-    setMessages((prev) => {
-      const lastBot = [...prev].reverse().find((m) => m.sender === "bot");
-      if (lastBot && lastBot.text === text) return prev;
-      return [...prev, { sender: "bot", text }];
-    });
+    if (llm_suggested_title) {
+      parts.push(
+        complete
+          ? `✨ Here's a polished version: "${llm_suggested_title}"`
+          : `💡 Suggested improvement: "${llm_suggested_title}"`
+      );
+    }
 
-    if (onFirstBotMessage) onFirstBotMessage(text);
+    setMessages([
+      {
+        sender: "bot",
+        text:
+          parts.length > 0
+            ? parts.join("\n")
+            : `Detected text: "${ocr_combined || "(none)"}"`,
+      },
+    ]);
   }, [analysisResult]);
 
-  // ======================================
-  // SEND MESSAGE
-  // ======================================
-  const appendMessage = (sender, text) => {
+  const appendMessage = (sender, text) =>
     setMessages((prev) => [...prev, { sender, text }]);
-  };
 
   const maybeExtractTitleAndCheck = async (raw) => {
     const match = raw.match(/check this title\s*:(.*)/i);
-    if (!match || !match[1]) return false;
-    const titleText = match[1].trim();
-    if (!titleText) return false;
+    if (!match) return false;
+
+    const title = match[1].trim();
+    if (!title) return false;
 
     setChecking(true);
+
     try {
-      const res = await ruleCheckTitle({ title_text: titleText });
+      const res = await ruleCheckTitle({ title_text: title });
       const rule = res.llm_ibcs_check || res.rule_checker || res;
 
       appendMessage(
         "bot",
-        `IBCS check for "${titleText}":\nWhat: ${
-          rule.what ? "✅" : "❌"
-        }, When: ${rule.when ? "✅" : "❌"}, Who/Where: ${
-          rule.who_where ? "✅" : "❌"
-        }\n${rule.summary || "No additional comments."}`
+        `IBCS analysis for "${title}":\n
+WHO/WHERE: ${rule.who_where ? "✅" : "❌"}
+WHAT: ${rule.what ? "✅" : "❌"}
+WHEN: ${rule.when ? "✅" : "❌"}
+
+${rule.summary || ""}`
       );
-    } catch (err) {
-      appendMessage("bot", "Sorry, I couldn't check that title.");
+    } catch {
+      appendMessage("bot", "Couldn't check the title.");
     } finally {
       setChecking(false);
     }
@@ -112,54 +125,90 @@ const ChatBot = ({ analysisResult, onFirstBotMessage }) => {
 
   const handleSend = async () => {
     const trimmed = input.trim();
-    if (!trimmed) return;
+    if (!trimmed || chatting || checking) return;
 
     appendMessage("user", trimmed);
     setInput("");
 
-    const handled = await maybeExtractTitleAndCheck(trimmed);
-    if (handled) return;
+    if (await maybeExtractTitleAndCheck(trimmed)) return;
 
     setChatting(true);
-    try {
-      const serverMessages = messages
-        .filter((m) => m.sender === "user")
-        .concat([{ sender: "user", text: trimmed }])
-        .map((m) => ({
-          role: "user",
-          content: m.text,
-        }));
 
-      const res = await chatAsk(serverMessages, chatContext || {});
-      appendMessage("bot", res?.answer || "(no answer)");
-    } catch (err) {
-      appendMessage(
-        "bot",
-        "Sorry, I couldn't answer that. Try asking about the dashboard title or IBCS rules."
+    try {
+      const previousUserMsgs = messages
+        .filter((m) => m.sender === "user")
+        .map((m) => ({ role: "user", content: m.text }));
+
+      const newMsg = { role: "user", content: trimmed };
+
+      const res = await chatAsk(
+        [...previousUserMsgs, newMsg],
+        chatContext || {}
       );
+
+      appendMessage("bot", res?.answer || "I’m not sure how to respond.");
+    } catch {
+      appendMessage("bot", "Error processing your request.");
     } finally {
       setChatting(false);
+    }
+  };
+
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
     }
   };
 
   return (
     <div className="chat-bot">
       <div className="chat-window">
+        {messages.length === 0 && (
+          <div className="chat-message bot">
+            👋 Upload a dashboard and I'll analyze it.
+          </div>
+        )}
+
         {messages.map((msg, i) => (
           <div key={i} className={`chat-message ${msg.sender}`}>
-            {msg.text}
+            {msg.text.split("\n").map((line, j) => (
+              <React.Fragment key={j}>
+                {line}
+                {j < msg.text.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
           </div>
         ))}
+
+        {/* 🔥 BOT TYPING INDICATOR */}
+        {chatting && (
+          <div className="chat-message bot thinking">
+            <span className="dot1"></span>
+            <span className="dot2"></span>
+            <span className="dot3"></span>
+          </div>
+        )}
+
+        <div ref={chatEndRef} />
       </div>
 
       <div className="chat-input">
         <input
           value={input}
+          disabled={chatting || checking}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask something..."
+          onKeyPress={handleKeyPress}
+          placeholder={
+            chatting ? "Bot is thinking..." : "Ask me about the dashboard..."
+          }
         />
-        <button onClick={handleSend} disabled={checking || chatting}>
-          {checking ? "Checking..." : chatting ? "Thinking..." : "Send"}
+
+        <button
+          onClick={handleSend}
+          disabled={!input.trim() || chatting || checking}
+        >
+          Send
         </button>
       </div>
     </div>
