@@ -2,7 +2,6 @@ import React from "react";
 import "./css/TitleSuggestion.css";
 
 const TitleSuggestion = ({ analysisResult, loading, logs }) => {
-
   console.log("TITLE DEBUG >>>", analysisResult);
 
   // ================================
@@ -11,11 +10,13 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
   if (loading) {
     return (
       <div className="title-suggestion">
-        <p className="loading-text">🔄 Analyzing...</p>
+        <p className="loading-text">🔄 Analyzing.</p>
 
         <div className="live-logs">
           {logs.map((line, i) => (
-            <div key={i} className="log-line">{line}</div>
+            <div key={i} className="log-line">
+              {line}
+            </div>
           ))}
         </div>
       </div>
@@ -41,8 +42,8 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
       <div className="title-suggestion">
         <p className="error">
           {analysisResult.llm_interpretation ||
-           analysisResult.error ||
-           "This image could not be analyzed."}
+            analysisResult.error ||
+            "This image could not be analyzed."}
         </p>
       </div>
     );
@@ -51,7 +52,6 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
   // ================================
   // SUCCESS CASE
   // ================================
-  const suggested = analysisResult.llm_suggested_title || "— (no suggestion)";
   const ibcs = analysisResult.llm_ibcs_check || {
     what: false,
     when: false,
@@ -59,9 +59,16 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
     summary: "",
   };
 
+  // ✅ NEW: prefer the 3-row template if backend provides it
+  const tpl = analysisResult.llm_title_template;
+  const missing = analysisResult.llm_missing_fields || [];
+
+  const suggested = tpl
+    ? [tpl.row_1, tpl.row_2, tpl.row_3].filter(Boolean).join("\n")
+    : analysisResult.llm_suggested_title || "— (no suggestion)";
+
   return (
     <div className="title-suggestion">
-
       <h3>Is it compliant?</h3>
 
       <div className="ibcs-checklist">
@@ -76,13 +83,17 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
         </div>
       </div>
 
-      {ibcs.summary && (
-        <p className="ibcs-summary">{ibcs.summary}</p>
-      )}
+      {ibcs.summary && <p className="ibcs-summary">{ibcs.summary}</p>}
 
       <h3>Title suggestion:</h3>
       <p className="suggested-title">{suggested}</p>
 
+      {/* ✅ NEW: show what the user must fill in */}
+      {missing.length > 0 && (
+        <p className="missing-fields">
+          Missing info: {missing.join(", ")}
+        </p>
+      )}
     </div>
   );
 };
