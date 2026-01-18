@@ -63,9 +63,24 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
   const tpl = analysisResult.llm_title_template;
   const missing = analysisResult.llm_missing_fields || [];
 
-  const suggested = tpl
-    ? [tpl.row_1, tpl.row_2, tpl.row_3].filter(Boolean).join("\n")
-    : analysisResult.llm_suggested_title || "— (no suggestion)";
+  const renderWhatRow = (text) => {
+    if (!text) return null;
+    
+    // Split by " in " (case-insensitive) to separate measure from unit
+    const parts = text.split(/(\s+in\s+.*)/i);
+    
+    if (parts.length > 1) {
+      return (
+        <div>
+          <span className="bold-text">{parts[0]}</span>
+          <span>{parts[1]}</span>
+        </div>
+      );
+    }
+    
+    // If no " in " found, bold the whole row as it's likely just the measure
+    return <div className="bold-text">{text}</div>;
+  };
 
   return (
     <div className="title-suggestion">
@@ -86,14 +101,24 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
       {ibcs.summary && <p className="ibcs-summary">{ibcs.summary}</p>}
 
       <h3>Title suggestion:</h3>
-      <p className="suggested-title">{suggested}</p>
+      <div className="suggested-title">
+        {tpl ? (
+          <>
+            {tpl.row_1 && <div>{tpl.row_1}</div>}
+            {renderWhatRow(tpl.row_2)}
+            {tpl.row_3 && <div>{tpl.row_3}</div>}
+          </>
+        ) : (
+          analysisResult.llm_suggested_title || "— (no suggestion)"
+        )}
+      </div>
 
       {/* ✅ NEW: show what the user must fill in */}
-      {missing.length > 0 && (
+      {/* {missing.length > 0 && (
         <p className="missing-fields">
           Missing info: {missing.join(", ")}
         </p>
-      )}
+      )} */}
     </div>
   );
 };
