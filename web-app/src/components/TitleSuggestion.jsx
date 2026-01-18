@@ -59,6 +59,8 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
     summary: "",
   };
 
+  const isCompliant = ibcs.what && ibcs.when && ibcs.who_where;
+
   // ✅ NEW: prefer the 3-row template if backend provides it
   const tpl = analysisResult.llm_title_template;
   const missing = analysisResult.llm_missing_fields || [];
@@ -98,7 +100,7 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
         </div>
       </div>
 
-      {ibcs.summary && <p className="ibcs-summary">{ibcs.summary}</p>}
+      {ibcs.summary && !isCompliant && <p className="ibcs-summary">{ibcs.summary}</p>}
 
       <h3>Title suggestion:</h3>
       <div className="suggested-title">
