@@ -314,3 +314,29 @@
     display: none;
   }
 }
+
+.upload-locked-banner {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff3cd;
+  border: 1px solid #ffeeba;
+  font-size: 14px;
+}
+
+.upload-box.is-disabled {
+  opacity: 0.9;
+}
+
+.upload-button.disabled,
+.camera-button.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.analysis-wait-msg {
+  margin: 8px 0 12px;
+  font-size: 14px;
+  color: #666;
+}

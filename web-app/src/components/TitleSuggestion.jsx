@@ -2,7 +2,6 @@ import React from "react";
 import "./css/TitleSuggestion.css";
 
 const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
-
   console.log("TITLE DEBUG >>>", analysisResult);
 
   // ================================
@@ -12,20 +11,15 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
     return (
       <div className="title-suggestion">
         <p className="loading-text">Analyzing...</p>
-        
+
         <div className="progress-container">
           <div className="progress-bar">
-            <div 
-              className="progress-fill" 
-              style={{ width: '100%' }}
-            />
+            <div className="progress-fill" style={{ width: "100%" }} />
           </div>
           <span className="progress-percent">100%</span>
         </div>
 
-        <div className="current-step">
-          Complete!
-        </div>
+        <div className="current-step">Complete!</div>
       </div>
     );
   }
@@ -34,28 +28,35 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
   // LOADING
   // ================================
   if (loading) {
-    // Cap at 90% during loading, 100% only when completing
     const totalSteps = 6;
     const currentStep = Math.min(logs.length, totalSteps - 1);
-    const progressPercent = Math.min(Math.round((currentStep / totalSteps) * 100), 90);
-    const currentLog = logs.length > 0 ? logs[logs.length - 1] : "Starting analysis...";
+    const progressPercent = Math.min(
+      Math.round((currentStep / totalSteps) * 100),
+      90
+    );
 
     return (
       <div className="title-suggestion">
         <p className="loading-text">Analyzing...</p>
-        
+
         <div className="progress-container">
           <div className="progress-bar">
-            <div 
-              className="progress-fill" 
+            <div
+              className="progress-fill"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
           <span className="progress-percent">{progressPercent}%</span>
         </div>
 
-        <div className="current-step">
-          {currentLog}
+        <div className="analysis-wait-msg">⏳ Analyzing… please wait.</div>
+
+        <div className="live-logs">
+          {logs.map((line, i) => (
+            <div key={i} className="log-line">
+              {line}
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -68,6 +69,21 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
     return (
       <div className="title-suggestion">
         <p>Upload a dashboard to get started.</p>
+      </div>
+    );
+  }
+
+  // ================================
+  // ERROR CASE
+  // ================================
+  if (analysisResult.error) {
+    return (
+      <div className="title-suggestion">
+        <p className="error">
+          {analysisResult.llm_interpretation ||
+            analysisResult.error ||
+            "This image could not be analyzed."}
+        </p>
       </div>
     );
   }
@@ -86,26 +102,17 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
 
   const isCompliant = !!(ibcs.what && ibcs.when && ibcs.who_where);
 
-  const interpretation =
-    analysisResult.interpretation ||
-    analysisResult.llm_interpretation ||
-    (typeof analysisResult.error === "string" ? analysisResult.error : "") ||
-    "";
-
   const suggestedTitle =
     analysisResult.suggested_title ||
     analysisResult.llm_suggested_title ||
     "— (no suggestion)";
 
   const tpl =
-    analysisResult.title_template ||
-    analysisResult.llm_title_template ||
-    null;
+    analysisResult.title_template || analysisResult.llm_title_template || null;
 
   const renderWhatRow = (text) => {
     if (!text) return null;
 
-    // Split by " in " (case-insensitive) to separate measure from unit
     const parts = text.split(/(\s+in\s+.*)/i);
 
     if (parts.length > 1) {
@@ -117,37 +124,12 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
       );
     }
 
-    // If no " in " found, bold the whole row as it's likely just the measure
     return <div className="bold-text">{text}</div>;
   };
 
   // ================================
-  // ERROR CASE
+  // SUCCESS CASE (render)
   // ================================
-  if (analysisResult.error) {
-    return (
-      <div className="title-suggestion">
-        <p className="error">
-          {interpretation || "This image could not be analyzed."}
-        </p>
-      </div>
-    );
-  }
-
-  // ================================
-  // SUCCESS CASE
-  // ================================
-  const suggested = analysisResult.llm_suggested_title || "— (no suggestion)";
-  const ibcs = analysisResult.llm_ibcs_check || {
-    what: false,
-    when: false,
-    who_where: false,
-    summary: "",
-  };
-
-  // Check if title is fully compliant
-  const isCompliant = ibcs.what && ibcs.when && ibcs.who_where;
-
   return (
     <div className="title-suggestion">
       <h3>Is it compliant?</h3>
@@ -164,15 +146,13 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
         </div>
       </div>
 
-      {/* ✅ keep your newer behavior: only show summary if not compliant */}
+      {/* ✅ only show summary if not compliant */}
       {ibcs.summary && !isCompliant && (
         <p className="ibcs-summary">{ibcs.summary}</p>
       )}
 
       <h3>Title suggestion:</h3>
 
-      {/* ✅ If compliant and no template is needed, this will still show suggestedTitle.
-          If you want to HIDE the suggestion when fully compliant, tell me and I’ll apply it here. */}
       <div className="suggested-title">
         {tpl ? (
           <>
