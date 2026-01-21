@@ -22,18 +22,14 @@ const ChatBot = ({ analysisResult }) => {
   const chatContext = useMemo(() => {
     if (!analysisResult || analysisResult.error) return null;
 
-    const {
-      ocr_combined,
-      llm_interpretation,
-      llm_suggested_title,
-      llm_ibcs_check,
-    } = analysisResult;
+    const { ocr_combined, interpretation, suggested_title, ibcs_check } =
+      analysisResult;
 
     return {
       combined_text: ocr_combined,
-      llm_interpretation,
-      llm_suggested_title,
-      llm_ibcs_check,
+      interpretation,
+      suggested_title,
+      ibcs_check,
     };
   }, [analysisResult]);
 
@@ -46,7 +42,7 @@ const ChatBot = ({ analysisResult }) => {
         {
           sender: "bot",
           text:
-            analysisResult.llm_interpretation ||
+            analysisResult.interpretation ||
             analysisResult.error ||
             "I couldn't analyze this image.",
         },
@@ -54,27 +50,20 @@ const ChatBot = ({ analysisResult }) => {
       return;
     }
 
-    const {
-      llm_interpretation,
-      llm_suggested_title,
-      llm_ibcs_check,
-      ocr_combined,
-    } = analysisResult;
+    const { interpretation, suggested_title, ibcs_check, ocr_combined } =
+      analysisResult;
 
     const parts = [];
-    if (llm_interpretation) parts.push(llm_interpretation);
-    if (llm_ibcs_check?.summary) parts.push(llm_ibcs_check.summary);
+    if (interpretation) parts.push(interpretation);
+    if (ibcs_check?.summary) parts.push(ibcs_check.summary);
 
-    const complete =
-      llm_ibcs_check?.what &&
-      llm_ibcs_check?.when &&
-      llm_ibcs_check?.who_where;
+    const complete = ibcs_check?.what && ibcs_check?.when && ibcs_check?.who_where;
 
-    if (llm_suggested_title) {
+    if (suggested_title) {
       parts.push(
         complete
-          ? `✨ Here's a polished version: "${llm_suggested_title}"`
-          : `💡 Suggested improvement: "${llm_suggested_title}"`
+          ? `✨ Here's a polished version: "${suggested_title}"`
+          : `💡 Suggested improvement: "${suggested_title}"`
       );
     }
 
@@ -103,7 +92,7 @@ const ChatBot = ({ analysisResult }) => {
 
     try {
       const res = await ruleCheckTitle({ title_text: title });
-      const rule = res.llm_ibcs_check || res.rule_checker || res;
+      const rule = res.ibcs_check || res.rule_checker || res;
 
       appendMessage(
         "bot",
@@ -141,11 +130,7 @@ ${rule.summary || ""}`
 
       const newMsg = { role: "user", content: trimmed };
 
-      const res = await chatAsk(
-        [...previousUserMsgs, newMsg],
-        chatContext || {}
-      );
-
+      const res = await chatAsk([...previousUserMsgs, newMsg], chatContext || {});
       appendMessage("bot", res?.answer || "I’m not sure how to respond.");
     } catch {
       appendMessage("bot", "Error processing your request.");
@@ -199,15 +184,10 @@ ${rule.summary || ""}`
           disabled={chatting || checking}
           onChange={(e) => setInput(e.target.value)}
           onKeyPress={handleKeyPress}
-          placeholder={
-            chatting ? "Bot is thinking..." : "Ask me about the dashboard..."
-          }
+          placeholder={chatting ? "Bot is thinking..." : "Ask me about the dashboard..."}
         />
 
-        <button
-          onClick={handleSend}
-          disabled={!input.trim() || chatting || checking}
-        >
+        <button onClick={handleSend} disabled={!input.trim() || chatting || checking}>
           Send
         </button>
       </div>
