@@ -112,3 +112,7 @@
     min-height: 350px;
   }
 }
+
+.tabs-header button:disabled {
+  cursor: not-allowed;
+}

@@ -54,8 +54,15 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
           <span className="progress-percent">{progressPercent}%</span>
         </div>
 
-        <div className="current-step">
-          {currentLog}
+        {/* ✅ shows in the right panel while analysis runs */}
+        <div className="analysis-wait-msg">⏳ Analyzing… please wait.</div>
+
+        <div className="live-logs">
+          {logs.map((line, i) => (
+            <div key={i} className="log-line">
+              {line}
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -128,7 +135,9 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
     return (
       <div className="title-suggestion">
         <p className="error">
-          {interpretation || "This image could not be analyzed."}
+          {analysisResult.llm_interpretation ||
+            analysisResult.error ||
+            "This image could not be analyzed."}
         </p>
       </div>
     );

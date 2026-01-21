@@ -24,6 +24,22 @@ const Homepage = () => {
     return () => window.removeEventListener("beforeunload", handler);
   }, [loading]);
 
+  // ✅ Lock chatbot until analysis is finished successfully
+  const chatLocked = loading || !analysisResult || analysisResult.error === true;
+
+  // ✅ Confirm refresh/close while analysis is running
+  useEffect(() => {
+    const handler = (e) => {
+      if (!loading) return;
+      e.preventDefault();
+      e.returnValue = ""; // required to trigger dialog
+      return "";
+    };
+
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [loading]);
+
   return (
     <div className="homepage-wrapper">
       {/* HEADER */}
@@ -114,6 +130,7 @@ const Homepage = () => {
               loading={loading}
               completing={completing}
               logs={logs}
+              chatLocked={chatLocked} // ✅ NEW prop
             />
           </div>
         </div>
