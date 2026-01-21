@@ -1,6 +1,13 @@
 .chat-bot {
+  display: -webkit-box;
+  display: -ms-flexbox;
   display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -ms-flex-direction: column;
   flex-direction: column;
+  -webkit-box-flex: 1;
+  -ms-flex: 1;
   flex: 1;
   min-height: 0; 
   overflow: hidden;
@@ -8,11 +15,19 @@
 
 /* Scrollable list of messages */
 .chat-window {
+  -webkit-box-flex: 1;
+  -ms-flex: 1;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 0.5rem 0;
+  display: -webkit-box;
+  display: -ms-flexbox;
   display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -ms-flex-direction: column;
   flex-direction: column;
   gap: 0.5rem;
 }
@@ -25,10 +40,12 @@
   line-height: 1.35;
   font-size: 0.95rem;
   word-break: break-word;
+  -ms-word-break: break-all;
 }
 
 /* User bubble */
 .chat-message.user {
+  -ms-flex-item-align: end;
   align-self: flex-end;
   background: #f28c28;
   color: white;
@@ -37,6 +54,7 @@
 
 /* Bot bubble */
 .chat-message.bot {
+  -ms-flex-item-align: start;
   align-self: flex-start;
   background: #f1f6ff;
   color: #1f2937;
@@ -72,12 +90,16 @@
 
 /* Input bar */
 .chat-input {
+  display: -webkit-box;
+  display: -ms-flexbox;
   display: flex;
   gap: 0.6rem;
   margin-top: 0.75rem;
 }
 
 .chat-input input {
+  -webkit-box-flex: 1;
+  -ms-flex: 1;
   flex: 1;
   padding: 0.75rem 0.9rem;
   border-radius: 10px;
@@ -95,6 +117,10 @@
   background: #eb6209;
   color: white;
   border: none;
+  cursor: pointer;
+  -webkit-transition: background 0.3s ease;
+  -o-transition: background 0.3s ease;
+  transition: background 0.3s ease;
 }
 
 .chat-input button:hover {
