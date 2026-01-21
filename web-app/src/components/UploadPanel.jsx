@@ -1,55 +1,79 @@
 import React, { useState, useRef } from "react";
 import "./css/UploadPanel.css";
 import { analyzeStream } from "../api/analyzeStream";
-import cameraIcon from "../assets/camera-icon.png"; // ✅ NEW IMPORT
+import cameraIcon from "../assets/camera-icon.png";
 
-const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
+const UploadPanel = ({
+  disabled = false,
+  onStreamStart,
+  onStreamLog,
+  onStreamFinish,
+}) => {
   const [preview, setPreview] = useState(null);
   const [fileName, setFileName] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+
   const inputRef = useRef(null);
   const cameraRef = useRef(null);
 
-  const handleFile = async (file) => {
+  // ✅ instant lock (prevents second upload before React rerender)
+  const busyRef = useRef(false);
+
+  const handleFile = async (file, resetInputEl = null) => {
     if (!file) return;
+
+    // ✅ hard block if already analyzing (either prop or instant ref)
+    if (disabled || busyRef.current) {
+      if (resetInputEl) resetInputEl.value = "";
+      onStreamLog?.("⛔ Please wait — analysis is still running.");
+      return;
+    }
+
+    busyRef.current = true; // lock immediately
 
     const previewUrl = URL.createObjectURL(file);
     setPreview(previewUrl);
     setFileName(file.name);
 
-    onStreamStart();
+    onStreamStart?.();
 
     try {
       const result = await analyzeStream(file, (msg) => {
-        onStreamLog(msg);
+        onStreamLog?.(msg);
       });
 
       if (!result || typeof result !== "object") {
-        onStreamFinish({
+        onStreamFinish?.({
           error:
             "The analyzer failed to process the image. Please try again or upload a clearer dashboard.",
         });
         return;
       }
 
-      onStreamFinish(result);
+      onStreamFinish?.(result);
     } catch (err) {
       console.error("Analyze stream failed:", err);
-      onStreamLog(`❌ ${err.message}`);
+      onStreamLog?.(`❌ ${err?.message || String(err)}`);
 
-      onStreamFinish({
+      onStreamFinish?.({
         error:
           "The analyzer failed to process the image. Please try again or ensure the image is valid.",
       });
+    } finally {
+      busyRef.current = false; // unlock when finished (success or error)
+      if (resetInputEl) resetInputEl.value = "";
     }
   };
 
-  const handleFileChange = (e) => handleFile(e.target.files?.[0]);
+  const handleFileChange = (e) => handleFile(e.target.files?.[0], e.target);
 
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (disabled || busyRef.current) return;
+
     if (e.type === "dragenter" || e.type === "dragover") setDragActive(true);
     else if (e.type === "dragleave") setDragActive(false);
   };
@@ -58,15 +82,25 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
+
+    if (disabled || busyRef.current) {
+      onStreamLog?.("⛔ Please wait — analysis is still running.");
+      return;
+    }
+
     handleFile(e.dataTransfer.files?.[0]);
   };
+
+  const isLocked = disabled || busyRef.current;
 
   return (
     <div className="upload-panel">
       <h3>Upload Dashboard</h3>
 
       <div
-        className={`upload-box ${dragActive ? "drag-active" : ""}`}
+        className={`upload-box ${dragActive ? "drag-active" : ""} ${
+          isLocked ? "is-disabled" : ""
+        }`}
         onDragEnter={handleDrag}
         onDragOver={handleDrag}
         onDragLeave={handleDrag}
@@ -75,9 +109,9 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
         {!preview ? (
           <>
             <p>Drag & Drop PNG/JPG</p>
-            <div className="upload-actions">
 
-              <label className="upload-button">
+            <div className="upload-actions">
+              <label className={`upload-button ${isLocked ? "disabled" : ""}`}>
                 Choose file
                 <input
                   ref={inputRef}
@@ -85,11 +119,11 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
                   accept="image/*"
                   onChange={handleFileChange}
                   hidden
+                  disabled={isLocked}
                 />
               </label>
 
-              {/* ✅ PNG ICON CAMERA BUTTON #1 */}
-              <label className="camera-button">
+              <label className={`camera-button ${isLocked ? "disabled" : ""}`}>
                 <img src={cameraIcon} alt="Camera" className="camera-icon" />
                 <input
                   ref={cameraRef}
@@ -98,9 +132,9 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
                   capture="environment"
                   onChange={handleFileChange}
                   hidden
+                  disabled={isLocked}
                 />
               </label>
-
             </div>
           </>
         ) : (
@@ -109,7 +143,8 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
               src={preview}
               alt="Uploaded preview"
               className="preview-image"
-              onClick={() => setModalOpen(true)}
+              onClick={() => !isLocked && setModalOpen(true)}
+              style={isLocked ? { cursor: "not-allowed", opacity: 0.75 } : undefined}
             />
 
             <div className="mobile-file-display">
@@ -118,7 +153,7 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
             </div>
 
             <div className="upload-actions">
-              <label className="upload-button mobile-change-btn">
+              <label className={`upload-button mobile-change-btn ${isLocked ? "disabled" : ""}`}>
                 Change
                 <input
                   ref={inputRef}
@@ -126,11 +161,11 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
                   accept="image/*"
                   onChange={handleFileChange}
                   hidden
+                  disabled={isLocked}
                 />
               </label>
 
-              {/* ✅ PNG ICON CAMERA BUTTON #2 */}
-              <label className="camera-button">
+              <label className={`camera-button ${isLocked ? "disabled" : ""}`}>
                 <img src={cameraIcon} alt="Camera" className="camera-icon" />
                 <input
                   ref={cameraRef}
@@ -139,6 +174,7 @@ const UploadPanel = ({ onStreamStart, onStreamLog, onStreamFinish }) => {
                   capture="environment"
                   onChange={handleFileChange}
                   hidden
+                  disabled={isLocked}
                 />
               </label>
             </div>

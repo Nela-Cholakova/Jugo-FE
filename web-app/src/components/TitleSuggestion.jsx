@@ -2,7 +2,6 @@ import React from "react";
 import "./css/TitleSuggestion.css";
 
 const TitleSuggestion = ({ analysisResult, loading, logs }) => {
-
   console.log("TITLE DEBUG >>>", analysisResult);
 
   // ================================
@@ -13,9 +12,14 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
       <div className="title-suggestion">
         <p className="loading-text">🔄 Analyzing...</p>
 
+        {/* ✅ shows in the right panel while analysis runs */}
+        <div className="analysis-wait-msg">⏳ Analyzing… please wait.</div>
+
         <div className="live-logs">
           {logs.map((line, i) => (
-            <div key={i} className="log-line">{line}</div>
+            <div key={i} className="log-line">
+              {line}
+            </div>
           ))}
         </div>
       </div>
@@ -41,8 +45,8 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
       <div className="title-suggestion">
         <p className="error">
           {analysisResult.llm_interpretation ||
-           analysisResult.error ||
-           "This image could not be analyzed."}
+            analysisResult.error ||
+            "This image could not be analyzed."}
         </p>
       </div>
     );
@@ -61,7 +65,6 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
 
   return (
     <div className="title-suggestion">
-
       <h3>Is it compliant?</h3>
 
       <div className="ibcs-checklist">
@@ -76,13 +79,10 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
         </div>
       </div>
 
-      {ibcs.summary && (
-        <p className="ibcs-summary">{ibcs.summary}</p>
-      )}
+      {ibcs.summary && <p className="ibcs-summary">{ibcs.summary}</p>}
 
       <h3>Title suggestion:</h3>
       <p className="suggested-title">{suggested}</p>
-
     </div>
   );
 };

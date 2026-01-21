@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import UploadPanel from "../components/UploadPanel";
 import TabsSection from "../components/TabsSection";
 import "./Homepage.css";
@@ -10,9 +10,24 @@ const Homepage = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  // ✅ Lock chatbot until analysis is finished successfully
+  const chatLocked = loading || !analysisResult || analysisResult.error === true;
+
+  // ✅ Confirm refresh/close while analysis is running
+  useEffect(() => {
+    const handler = (e) => {
+      if (!loading) return;
+      e.preventDefault();
+      e.returnValue = ""; // required to trigger dialog
+      return "";
+    };
+
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [loading]);
+
   return (
     <div className="homepage-wrapper">
-
       {/* HEADER */}
       <header className="header">
         <div className="header-top">
@@ -36,18 +51,16 @@ const Homepage = () => {
       {/* MAIN */}
       <div className="page-content">
         <div className="homepage-container">
-
           {/* LEFT SECTION */}
           <div className="left-section">
             <UploadPanel
+              disabled={loading} // ✅ still locks upload while analyzing
               onStreamStart={() => {
                 setLoading(true);
                 setLogs([]);
                 setAnalysisResult(null);
               }}
-
               onStreamLog={(msg) => setLogs((prev) => [...prev, msg])}
-
               onStreamFinish={(result) => {
                 setLoading(false);
 
@@ -57,8 +70,8 @@ const Homepage = () => {
                   return;
                 }
 
-                // ❌ FIXED: Now only true backend errors count
-                if (result.error === true) {
+                // supports both boolean error or string error
+                if (result.error === true || typeof result.error === "string") {
                   const msg =
                     result.llm_interpretation ||
                     result.error ||
@@ -80,7 +93,6 @@ const Homepage = () => {
                   return;
                 }
 
-                // ✅ SUCCESS
                 setAnalysisResult(result);
               }}
             />
@@ -93,17 +105,14 @@ const Homepage = () => {
               analysisResult={analysisResult}
               loading={loading}
               logs={logs}
+              chatLocked={chatLocked} // ✅ NEW prop
             />
           </div>
-
         </div>
       </div>
 
       {/* FOOTER */}
-      <footer className="footer">
-        © 2025 JUGO — Automated Title Compliance
-      </footer>
-
+      <footer className="footer">© 2025 JUGO — Automated Title Compliance</footer>
     </div>
   );
 };
