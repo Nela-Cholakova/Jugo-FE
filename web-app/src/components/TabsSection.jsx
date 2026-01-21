@@ -7,6 +7,7 @@ const TabsSection = ({
   uploadedImage,
   analysisResult,
   loading,
+  completing,
   logs,
 }) => {
 
@@ -14,7 +15,6 @@ const TabsSection = ({
 
   return (
     <div className="tabs-section">
-
       <div className="tabs-header">
         <button
           className={activeTab === "title" ? "active" : ""}
@@ -36,15 +36,13 @@ const TabsSection = ({
           <TitleSuggestion
             analysisResult={analysisResult}
             loading={loading}
+            completing={completing}
             logs={logs}
           />
         )}
 
-        {activeTab === "chat" && (
-          <ChatBot analysisResult={analysisResult} />
-        )}
+        {activeTab === "chat" && <ChatBot analysisResult={analysisResult} />}
       </div>
-
     </div>
   );
 };

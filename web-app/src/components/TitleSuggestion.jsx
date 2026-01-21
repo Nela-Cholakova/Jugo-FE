@@ -1,26 +1,61 @@
 import React from "react";
 import "./css/TitleSuggestion.css";
 
-const TitleSuggestion = ({ analysisResult, loading, logs }) => {
+const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
+
   console.log("TITLE DEBUG >>>", analysisResult);
 
   // ================================
-  // LOADING (lock/refresh UX: show wait + live logs)
+  // COMPLETING (100% state)
   // ================================
-  if (loading) {
+  if (completing) {
     return (
       <div className="title-suggestion">
-        <p className="loading-text">🔄 Analyzing...</p>
+        <p className="loading-text">Analyzing...</p>
+        
+        <div className="progress-container">
+          <div className="progress-bar">
+            <div 
+              className="progress-fill" 
+              style={{ width: '100%' }}
+            />
+          </div>
+          <span className="progress-percent">100%</span>
+        </div>
 
-        {/* ✅ merged from txt: shows while analysis runs */}
-        <div className="analysis-wait-msg">⏳ Analyzing… please wait.</div>
+        <div className="current-step">
+          Complete!
+        </div>
+      </div>
+    );
+  }
 
-        <div className="live-logs">
-          {(logs || []).map((line, i) => (
-            <div key={i} className="log-line">
-              {line}
-            </div>
-          ))}
+  // ================================
+  // LOADING
+  // ================================
+  if (loading) {
+    // Cap at 90% during loading, 100% only when completing
+    const totalSteps = 6;
+    const currentStep = Math.min(logs.length, totalSteps - 1);
+    const progressPercent = Math.min(Math.round((currentStep / totalSteps) * 100), 90);
+    const currentLog = logs.length > 0 ? logs[logs.length - 1] : "Starting analysis...";
+
+    return (
+      <div className="title-suggestion">
+        <p className="loading-text">Analyzing...</p>
+        
+        <div className="progress-container">
+          <div className="progress-bar">
+            <div 
+              className="progress-fill" 
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+          <span className="progress-percent">{progressPercent}%</span>
+        </div>
+
+        <div className="current-step">
+          {currentLog}
         </div>
       </div>
     );
@@ -102,6 +137,17 @@ const TitleSuggestion = ({ analysisResult, loading, logs }) => {
   // ================================
   // SUCCESS CASE
   // ================================
+  const suggested = analysisResult.llm_suggested_title || "— (no suggestion)";
+  const ibcs = analysisResult.llm_ibcs_check || {
+    what: false,
+    when: false,
+    who_where: false,
+    summary: "",
+  };
+
+  // Check if title is fully compliant
+  const isCompliant = ibcs.what && ibcs.when && ibcs.who_where;
+
   return (
     <div className="title-suggestion">
       <h3>Is it compliant?</h3>

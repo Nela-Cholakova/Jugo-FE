@@ -3,8 +3,35 @@ import "./css/ChatBot.css";
 import { ruleCheckTitle } from "../api/analyze";
 import { chatAsk } from "../api/chat";
 
+// In-memory cache so chat history survives tab switches/unmounts,
+// but is cleared on full page refresh.
+let cachedChatSignature = "";
+let cachedChatMessages = null;
+
+const getAnalysisSignature = (analysisResult) => {
+  if (!analysisResult) return "";
+
+  if (analysisResult.error) {
+    const msg =
+      analysisResult.llm_interpretation ||
+      analysisResult.error ||
+      "I couldn't analyze this image.";
+    return `err:${String(msg).slice(0, 200)}`;
+  }
+
+  const txt = analysisResult.ocr_combined || analysisResult.raw || "";
+  return `ok:${String(txt).slice(0, 200)}`;
+};
+
 const ChatBot = ({ analysisResult }) => {
-  const [messages, setMessages] = useState([]);
+  const signature = getAnalysisSignature(analysisResult);
+
+  const [messages, setMessages] = useState(() => {
+    if (cachedChatMessages && cachedChatSignature === signature) {
+      return cachedChatMessages;
+    }
+    return [];
+  });
   const [input, setInput] = useState("");
   const [checking, setChecking] = useState(false);
   const [chatting, setChatting] = useState(false);
@@ -37,8 +64,14 @@ const ChatBot = ({ analysisResult }) => {
   useEffect(() => {
     if (!analysisResult) return;
 
+    // If we're looking at a different dashboard/image, reset the chat.
+    // Otherwise (same signature), keep existing messages (tab switching/unmount).
+    if (cachedChatSignature === signature && Array.isArray(cachedChatMessages)) {
+      return;
+    }
+
     if (analysisResult.error) {
-      setMessages([
+      const initial = [
         {
           sender: "bot",
           text:
@@ -46,7 +79,8 @@ const ChatBot = ({ analysisResult }) => {
             analysisResult.error ||
             "I couldn't analyze this image.",
         },
-      ]);
+      ];
+      setMessages(initial);
       return;
     }
 
@@ -67,7 +101,7 @@ const ChatBot = ({ analysisResult }) => {
       );
     }
 
-    setMessages([
+    const initial = [
       {
         sender: "bot",
         text:
@@ -75,8 +109,16 @@ const ChatBot = ({ analysisResult }) => {
             ? parts.join("\n")
             : `Detected text: "${ocr_combined || "(none)"}"`,
       },
-    ]);
+    ];
+
+    setMessages(initial);
   }, [analysisResult]);
+
+  // Keep cache in sync with current session state.
+  useEffect(() => {
+    cachedChatSignature = signature;
+    cachedChatMessages = messages;
+  }, [messages, signature]);
 
   const appendMessage = (sender, text) =>
     setMessages((prev) => [...prev, { sender, text }]);
