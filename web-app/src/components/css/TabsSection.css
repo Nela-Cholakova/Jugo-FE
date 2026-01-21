@@ -60,6 +60,11 @@
   min-height: 0;        /* Required for inner scrolling */
 }
 
+/* Tab panels: keep mounted, hide inactive */
+.tab-panel.hidden {
+  display: none;
+}
+
 /******** MOBILE ********/
 @media (max-width: 768px) {
   .tabs-section {
