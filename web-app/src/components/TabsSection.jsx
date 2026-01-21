@@ -15,7 +15,6 @@ const TabsSection = ({
 
   return (
     <div className="tabs-section">
-
       <div className="tabs-header">
         <button
           className={activeTab === "title" ? "active" : ""}
@@ -42,11 +41,8 @@ const TabsSection = ({
           />
         )}
 
-        {activeTab === "chat" && (
-          <ChatBot analysisResult={analysisResult} />
-        )}
+        {activeTab === "chat" && <ChatBot analysisResult={analysisResult} />}
       </div>
-
     </div>
   );
 };

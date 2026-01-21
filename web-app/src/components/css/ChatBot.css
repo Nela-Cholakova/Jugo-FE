@@ -9,11 +9,11 @@
   -webkit-box-flex: 1;
   -ms-flex: 1;
   flex: 1;
-  min-height: 0; /* REQUIRED for inside flex scroll */
+  min-height: 0; 
   overflow: hidden;
 }
 
-/* Scrollable area */
+/* Scrollable list of messages */
 .chat-window {
   -webkit-box-flex: 1;
   -ms-flex: 1;
@@ -32,7 +32,7 @@
   gap: 0.5rem;
 }
 
-/* Messages */
+/* Generic message bubble */
 .chat-message {
   max-width: 75%;
   padding: 0.6rem 0.9rem;
@@ -43,6 +43,7 @@
   -ms-word-break: break-all;
 }
 
+/* User bubble */
 .chat-message.user {
   -ms-flex-item-align: end;
   align-self: flex-end;
@@ -51,6 +52,7 @@
   border-top-right-radius: 4px;
 }
 
+/* Bot bubble */
 .chat-message.bot {
   -ms-flex-item-align: start;
   align-self: flex-start;
@@ -60,7 +62,33 @@
   border-top-left-radius: 4px;
 }
 
-/* Input area */
+/* Typing indicator */
+.chat-message.thinking {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-message.thinking span {
+  width: 6px;
+  height: 6px;
+  background-color: #1f2937;
+  border-radius: 50%;
+  display: inline-block;
+  animation: blink 1.4s infinite both;
+}
+
+.chat-message.thinking .dot1 { animation-delay: 0s; }
+.chat-message.thinking .dot2 { animation-delay: 0.2s; }
+.chat-message.thinking .dot3 { animation-delay: 0.4s; }
+
+@keyframes blink {
+  0%   { opacity: 0.3; transform: translateY(0px); }
+  20%  { opacity: 1;   transform: translateY(-2px); }
+  100% { opacity: 0.3; transform: translateY(0px); }
+}
+
+/* Input bar */
 .chat-input {
   display: -webkit-box;
   display: -ms-flexbox;
@@ -76,6 +104,11 @@
   padding: 0.75rem 0.9rem;
   border-radius: 10px;
   border: 1px solid #e5e7eb;
+}
+
+.chat-input input:disabled {
+  background: #f3f4f6;
+  cursor: not-allowed;
 }
 
 .chat-input button {
@@ -94,13 +127,19 @@
   background: #f28c28;
 }
 
-.chat-input button:not(:disabled):hover {
-  background: #f28c28;
+/* Disabled button */
+.chat-input button:disabled {
+  background: #cccccc;
+  cursor: not-allowed;
 }
 
-.chat-input button:disabled {
-  background: #cfcfcf;   /* light grey */
-  color: #7a7a7a;         /* darker grey text */
-  cursor: not-allowed;    /* blocked cursor */
-  opacity: 0.7;           /* subtle fade */
+@media (max-width: 768px) {
+  .chat-bot {
+    padding: 0.5rem;
+  }
+
+  .chat-message {
+    max-width: 90%;
+    font-size: 0.9rem;
+  }
 }

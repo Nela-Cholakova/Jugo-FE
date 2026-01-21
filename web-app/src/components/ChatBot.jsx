@@ -3,27 +3,49 @@ import "./css/ChatBot.css";
 import { ruleCheckTitle } from "../api/analyze";
 import { chatAsk } from "../api/chat";
 
+// In-memory cache so chat history survives tab switches/unmounts,
+// but is cleared on full page refresh.
+let cachedChatSignature = "";
+let cachedChatMessages = null;
+
+const getAnalysisSignature = (analysisResult) => {
+  if (!analysisResult) return "";
+
+  if (analysisResult.error) {
+    const msg =
+      analysisResult.llm_interpretation ||
+      analysisResult.error ||
+      "I couldn't analyze this image.";
+    return `err:${String(msg).slice(0, 200)}`;
+  }
+
+  const txt = analysisResult.ocr_combined || analysisResult.raw || "";
+  return `ok:${String(txt).slice(0, 200)}`;
+};
+
 const ChatBot = ({ analysisResult }) => {
-  const [messages, setMessages] = useState([]);
+  const signature = getAnalysisSignature(analysisResult);
+
+  const [messages, setMessages] = useState(() => {
+    if (cachedChatMessages && cachedChatSignature === signature) {
+      return cachedChatMessages;
+    }
+    return [];
+  });
   const [input, setInput] = useState("");
   const [checking, setChecking] = useState(false);
   const [chatting, setChatting] = useState(false);
 
-  /* 🔥 AUTO SCROLL REFERENCE */
   const chatEndRef = useRef(null);
 
-  /* 🔥 FUNCTION TO SCROLL DOWN */
-  const scrollToBottom = () => {
+  // Auto-scroll to bottom when messages or typing indicator changes
+  useEffect(() => {
     if (chatEndRef.current) {
       chatEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  };
+  }, [messages, chatting]);
 
-  /* 🔥 AUTO-SCROLL WHENEVER MESSAGES UPDATE */
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
-
+  // Build chat context for LLM
   const chatContext = useMemo(() => {
     if (!analysisResult || analysisResult.error) return null;
 
@@ -42,17 +64,27 @@ const ChatBot = ({ analysisResult }) => {
     };
   }, [analysisResult]);
 
-  /* FIRST MESSAGE */
+  /* FIRST BOT MESSAGE */
   useEffect(() => {
     if (!analysisResult) return;
 
-    if (analysisResult.error) {
-      const msg =
-        analysisResult.llm_interpretation ||
-        analysisResult.error ||
-        "I couldn't analyze this image.";
+    // If we're looking at a different dashboard/image, reset the chat.
+    // Otherwise (same signature), keep existing messages (tab switching/unmount).
+    if (cachedChatSignature === signature && Array.isArray(cachedChatMessages)) {
+      return;
+    }
 
-      setMessages([{ sender: "bot", text: msg }]);
+    if (analysisResult.error) {
+      const initial = [
+        {
+          sender: "bot",
+          text:
+            analysisResult.llm_interpretation ||
+            analysisResult.error ||
+            "I couldn't analyze this image.",
+        },
+      ];
+      setMessages(initial);
       return;
     }
 
@@ -67,33 +99,44 @@ const ChatBot = ({ analysisResult }) => {
     if (llm_interpretation) parts.push(llm_interpretation);
     if (llm_ibcs_check?.summary) parts.push(llm_ibcs_check.summary);
 
-    const isComplete =
+    const complete =
       llm_ibcs_check?.what &&
       llm_ibcs_check?.when &&
       llm_ibcs_check?.who_where;
 
     if (llm_suggested_title) {
       parts.push(
-        isComplete
+        complete
           ? `✨ Here's a polished version: "${llm_suggested_title}"`
           : `💡 Suggested improvement: "${llm_suggested_title}"`
       );
     }
 
-    const text =
-      parts.length > 0
-        ? parts.join("\n")
-        : `Detected text: "${ocr_combined || "(none)"}"`;
+    const initial = [
+      {
+        sender: "bot",
+        text:
+          parts.length > 0
+            ? parts.join("\n")
+            : `Detected text: "${ocr_combined || "(none)"}"`,
+      },
+    ];
 
-    setMessages([{ sender: "bot", text }]);
+    setMessages(initial);
   }, [analysisResult]);
+
+  // Keep cache in sync with current session state.
+  useEffect(() => {
+    cachedChatSignature = signature;
+    cachedChatMessages = messages;
+  }, [messages, signature]);
 
   const appendMessage = (sender, text) =>
     setMessages((prev) => [...prev, { sender, text }]);
 
   const maybeExtractTitleAndCheck = async (raw) => {
     const match = raw.match(/check this title\s*:(.*)/i);
-    if (!match || !match[1]) return false;
+    if (!match) return false;
 
     const title = match[1].trim();
     if (!title) return false;
@@ -124,7 +167,7 @@ ${rule.summary || ""}`
 
   const handleSend = async () => {
     const trimmed = input.trim();
-    if (!trimmed) return;
+    if (!trimmed || chatting || checking) return;
 
     appendMessage("user", trimmed);
     setInput("");
@@ -134,17 +177,29 @@ ${rule.summary || ""}`
     setChatting(true);
 
     try {
-      const userMessages = messages
+      const previousUserMsgs = messages
         .filter((m) => m.sender === "user")
-        .concat([{ sender: "user", text: trimmed }])
         .map((m) => ({ role: "user", content: m.text }));
 
-      const res = await chatAsk(userMessages, chatContext || {});
+      const newMsg = { role: "user", content: trimmed };
+
+      const res = await chatAsk(
+        [...previousUserMsgs, newMsg],
+        chatContext || {}
+      );
+
       appendMessage("bot", res?.answer || "I’m not sure how to respond.");
     } catch {
       appendMessage("bot", "Error processing your request.");
     } finally {
       setChatting(false);
+    }
+  };
+
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
     }
   };
 
@@ -168,31 +223,35 @@ ${rule.summary || ""}`
           </div>
         ))}
 
-        {/* 🔥 AUTO-SCROLL ANCHOR */}
+        {/* 🔥 BOT TYPING INDICATOR */}
+        {chatting && (
+          <div className="chat-message bot thinking">
+            <span className="dot1"></span>
+            <span className="dot2"></span>
+            <span className="dot3"></span>
+          </div>
+        )}
+
         <div ref={chatEndRef} />
       </div>
 
       <div className="chat-input">
         <input
           value={input}
+          disabled={chatting || checking}
           onChange={(e) => setInput(e.target.value)}
-          onKeyPress={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              handleSend();
-            }
-          }}
-          placeholder="Ask me about the dashboard..."
-          disabled={checking || chatting}
+          onKeyPress={handleKeyPress}
+          placeholder={
+            chatting ? "Bot is thinking..." : "Ask me about the dashboard..."
+          }
         />
 
         <button
           onClick={handleSend}
-          disabled={!input.trim() || checking || chatting}
+          disabled={!input.trim() || chatting || checking}
         >
-          {checking ? "⏳" : chatting ? "Thinking..." : "Send"}
+          Send
         </button>
-
       </div>
     </div>
   );
