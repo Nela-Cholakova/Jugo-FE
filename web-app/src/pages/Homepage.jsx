@@ -9,6 +9,7 @@ const Homepage = () => {
   const [analysisResult, setAnalysisResult] = useState(null);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [completing, setCompleting] = useState(false);
 
   return (
     <div className="homepage-wrapper">
@@ -49,39 +50,46 @@ const Homepage = () => {
               onStreamLog={(msg) => setLogs((prev) => [...prev, msg])}
 
               onStreamFinish={(result) => {
+                // First show 100% completing state
+                setCompleting(true);
                 setLoading(false);
 
-                if (!result) {
-                  const msg = "Unknown analysis error.";
-                  setAnalysisResult({ error: true, llm_interpretation: msg });
-                  return;
-                }
+                // Wait 1.5 seconds then show result
+                setTimeout(() => {
+                  setCompleting(false);
 
-                // ❌ FIXED: Now only true backend errors count
-                if (result.error === true) {
-                  const msg =
-                    result.llm_interpretation ||
-                    result.error ||
-                    "This image could not be analyzed.";
+                  if (!result) {
+                    const msg = "Unknown analysis error.";
+                    setAnalysisResult({ error: true, llm_interpretation: msg });
+                    return;
+                  }
 
-                  setAnalysisResult({
-                    error: true,
-                    llm_interpretation: msg,
-                    llm_ibcs_check: result.llm_ibcs_check || {
-                      what: false,
-                      when: false,
-                      who_where: false,
-                      summary: "",
-                    },
-                    llm_suggested_title: "",
-                    raw: result.raw || "",
-                  });
+                  // ❌ FIXED: Now only true backend errors count
+                  if (result.error === true) {
+                    const msg =
+                      result.llm_interpretation ||
+                      result.error ||
+                      "This image could not be analyzed.";
 
-                  return;
-                }
+                    setAnalysisResult({
+                      error: true,
+                      llm_interpretation: msg,
+                      llm_ibcs_check: result.llm_ibcs_check || {
+                        what: false,
+                        when: false,
+                        who_where: false,
+                        summary: "",
+                      },
+                      llm_suggested_title: "",
+                      raw: result.raw || "",
+                    });
 
-                // ✅ SUCCESS
-                setAnalysisResult(result);
+                    return;
+                  }
+
+                  // ✅ SUCCESS
+                  setAnalysisResult(result);
+                }, 1500);
               }}
             />
           </div>
@@ -92,6 +100,7 @@ const Homepage = () => {
               uploadedImage={uploadedImage}
               analysisResult={analysisResult}
               loading={loading}
+              completing={completing}
               logs={logs}
             />
           </div>

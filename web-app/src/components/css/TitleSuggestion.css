@@ -2,7 +2,74 @@
   padding: 0;         
   background: none;   
   border: none;
+  -webkit-box-shadow: none;
   box-shadow: none;
+}
+
+/* Loading text */
+.loading-text {
+  font-weight: 600;
+  color: #16345f !important;
+  margin-bottom: 0.75rem !important;
+}
+
+/* Progress bar container */
+.progress-container {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.progress-bar {
+  -webkit-box-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: -webkit-linear-gradient(left, #16345f, #1e4a8f);
+  background: -o-linear-gradient(left, #16345f, #1e4a8f);
+  background: linear-gradient(90deg, #16345f, #1e4a8f);
+  border-radius: 999px;
+  -webkit-transition: width 0.3s ease;
+  -o-transition: width 0.3s ease;
+  transition: width 0.3s ease;
+}
+
+.progress-percent {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #16345f;
+  min-width: 40px;
+}
+
+/* Current step text */
+.current-step {
+  font-size: 0.9rem;
+  color: #6b7280;
+  font-style: italic;
+  -webkit-animation: fadeIn 0.3s ease;
+  animation: fadeIn 0.3s ease;
+}
+
+@-webkit-keyframes fadeIn {
+  from { opacity: 0; -webkit-transform: translateY(-5px); transform: translateY(-5px); }
+  to { opacity: 1; -webkit-transform: translateY(0); transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; -webkit-transform: translateY(-5px); transform: translateY(-5px); }
+  to { opacity: 1; -webkit-transform: translateY(0); transform: translateY(0); }
 }
 
 /* When no image yet */
@@ -28,15 +95,24 @@
 }
 
 .ibcs-checklist {
+  display: -webkit-box;
+  display: -ms-flexbox;
   display: flex;
   gap: 0.6rem;
   margin: 0.2rem 0 0.5rem;
+  -ms-flex-wrap: wrap;
   flex-wrap: wrap;
+  -webkit-transition: gap 0.3s ease, margin 0.3s ease;
+  -o-transition: gap 0.3s ease, margin 0.3s ease;
   transition: gap 0.3s ease, margin 0.3s ease;
 }
 
 .check-item {
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
   display: inline-flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
   align-items: center;
   gap: 0.5rem;
   padding: 0.35rem 0.6rem;
@@ -45,6 +121,8 @@
   font-size: 0.95rem;
   color: #263445;
   background: #fff;
+  -webkit-transition: padding 0.3s ease, font-size 0.3s ease;
+  -o-transition: padding 0.3s ease, font-size 0.3s ease;
   transition: padding 0.3s ease, font-size 0.3s ease;
 }
 
@@ -74,9 +152,16 @@
   border: 1px solid #cfead4;
   border-radius: 6px;
   padding: 0.75rem 1rem;
-  font-weight: 600;
   color: #1f3a2c;
   transition: padding 0.3s ease, font-size 0.3s ease;
+}
+
+.title-row {
+  line-height: 1.5;
+}
+
+.title-row.title-what {
+  font-weight: 700;
 }
 
 .error {

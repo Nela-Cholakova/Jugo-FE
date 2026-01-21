@@ -3,7 +3,14 @@ import TitleSuggestion from "./TitleSuggestion";
 import ChatBot from "./ChatBot";
 import "./css/TabsSection.css";
 
-const TabsSection = ({ uploadedImage, analysisResult, loading, logs }) => {
+const TabsSection = ({
+  uploadedImage,
+  analysisResult,
+  loading,
+  completing,
+  logs,
+}) => {
+
   const [activeTab, setActiveTab] = useState("title");
 
   return (
@@ -29,6 +36,7 @@ const TabsSection = ({ uploadedImage, analysisResult, loading, logs }) => {
           <TitleSuggestion
             analysisResult={analysisResult}
             loading={loading}
+            completing={completing}
             logs={logs}
           />
         )}

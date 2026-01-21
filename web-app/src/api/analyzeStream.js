@@ -56,17 +56,20 @@ export async function analyzeStream(file, onLog) {
         const obj = JSON.parse(dataStr);
         if (obj.type === "result") {
           finalResult = obj.payload;
-          onLog("✅ Received final result from server.");
+          onLog("Received final result from server.");
         } else if (obj.type === "error") {
-          onLog(`❌ Error: ${obj.message}`);
+          onLog(`Error: ${obj.message}`);
         } else if (obj.type === "log") {
-          onLog(obj.message || dataStr);
+          // Strip emojis from backend messages
+          const cleanMsg = (obj.message || dataStr).replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2300}-\u{23FF}]|[\u{2B50}]|[\u{2705}]|[\u{274C}]|[\u{1F4A1}]|[\u{1F4CA}]|[\u{1F50D}]|[\u{1F4DD}]/gu, '').trim();
+          onLog(cleanMsg);
         } else {
           onLog(dataStr);
         }
       } catch {
-        // Plain text log
-        onLog(dataStr);
+        // Plain text log - strip emojis
+        const cleanData = dataStr.replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2300}-\u{23FF}]|[\u{2B50}]|[\u{2705}]|[\u{274C}]|[\u{1F4A1}]|[\u{1F4CA}]|[\u{1F50D}]|[\u{1F4DD}]/gu, '').trim();
+        onLog(cleanData);
       }
     }
   }

@@ -6,9 +6,12 @@
   text-align: center;
   width: 100%;
   max-width: 240px;    
+  -webkit-box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   margin-top: 1rem;
   margin-bottom: 1rem;
+  -webkit-transition: padding 0.3s ease, border 0.3s ease, border-radius 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, max-width 0.3s ease;
+  -o-transition: padding 0.3s ease, border 0.3s ease, border-radius 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, max-width 0.3s ease;
   transition: padding 0.3s ease, border 0.3s ease, border-radius 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, max-width 0.3s ease;
 }
 
@@ -17,6 +20,8 @@
   margin-bottom: 1rem;
   font-size: 1.5rem;
   margin-top: 0;
+  -webkit-transition: opacity 0.3s ease, font-size 0.3s ease;
+  -o-transition: opacity 0.3s ease, font-size 0.3s ease;
   transition: opacity 0.3s ease, font-size 0.3s ease;
 }
 
@@ -24,6 +29,8 @@
   color: #16345f;
   margin-bottom: 1rem;
   font-size: 1.2rem;
+  -webkit-transition: font-size 0.3s ease, margin 0.3s ease;
+  -o-transition: font-size 0.3s ease, margin 0.3s ease;
   transition: font-size 0.3s ease, margin 0.3s ease;
 }
 
@@ -35,15 +42,26 @@
 }
 
 .upload-box {
+  display: -webkit-box;
+  display: -ms-flexbox;
   display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -ms-flex-direction: column;
   flex-direction: column;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
   justify-content: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
   align-items: center;
   height: 160px;
   border: 2px dashed #bbb;
   padding: 20px;
   border-radius: 10px;
   text-align: center;
+  -webkit-transition: all 0.3s ease;
+  -o-transition: all 0.3s ease;
   transition: all 0.3s ease;
 }
 
@@ -60,6 +78,8 @@
   border-radius: 8px;
   margin-top: 1rem;
   cursor: pointer;
+  -webkit-transition: background-color 0.3s ease, padding 0.3s ease, font-size 0.3s ease, border-radius 0.3s ease, margin 0.3s ease;
+  -o-transition: background-color 0.3s ease, padding 0.3s ease, font-size 0.3s ease, border-radius 0.3s ease, margin 0.3s ease;
   transition: background-color 0.3s ease, padding 0.3s ease, font-size 0.3s ease, border-radius 0.3s ease, margin 0.3s ease;
 }
 
@@ -70,9 +90,12 @@
 .preview-image {
   max-width: 100%;
   max-height: 180px;
+  -o-object-fit: contain;
   object-fit: contain;
   border-radius: 8px;
   cursor: pointer;
+  -webkit-transition: opacity 0.2s ease;
+  -o-transition: opacity 0.2s ease;
   transition: opacity 0.2s ease;
 }
 
@@ -87,11 +110,18 @@
   width: 100vw;
   height: 100vh;
   background: rgba(0, 0, 0, 0.8);
+  display: -webkit-box;
+  display: -ms-flexbox;
   display: flex;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
   justify-content: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
   align-items: center;
   z-index: 9999;
   padding: 20px; /* Allows margin so image never touches edges */
+  -webkit-box-sizing: border-box;
   box-sizing: border-box;
   overflow: auto; /* if image is too tall, scroll */
 }
