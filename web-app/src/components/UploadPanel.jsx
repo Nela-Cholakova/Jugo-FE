@@ -25,7 +25,7 @@ const UploadPanel = ({
 
     // ✅ hard block if already analyzing (either prop or instant ref)
     if (disabled || busyRef.current) {
-      if (resetInputEl) resetInputEl.value = "";
+      if (resetInputEl) resetInputEl.value = ""; // allows re-selecting same file later
       onStreamLog?.("⛔ Please wait — analysis is still running.");
       return;
     }
@@ -62,6 +62,8 @@ const UploadPanel = ({
       });
     } finally {
       busyRef.current = false; // unlock when finished (success or error)
+
+      // ✅ refresh-friendly: allows selecting the exact same file again
       if (resetInputEl) resetInputEl.value = "";
     }
   };
@@ -96,6 +98,20 @@ const UploadPanel = ({
   return (
     <div className="upload-panel">
       <h3>Upload Dashboard</h3>
+
+      {/* ✅ Lock banner (matches the TXT CSS classes) */}
+      {isLocked && (
+        <div className="upload-locked-banner">
+          ⛔ Upload locked — analysis is still running.
+        </div>
+      )}
+
+      {/* ✅ Wait message (matches the TXT CSS classes) */}
+      {isLocked && (
+        <div className="analysis-wait-msg">
+          Please wait until the analysis finishes before uploading again.
+        </div>
+      )}
 
       <div
         className={`upload-box ${dragActive ? "drag-active" : ""} ${
@@ -183,8 +199,14 @@ const UploadPanel = ({
       </div>
 
       {modalOpen && (
-        <div className="image-modal-backdrop" onClick={() => setModalOpen(false)}>
-          <div className="image-modal-content" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="image-modal-backdrop"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="image-modal-content"
+            onClick={(e) => e.stopPropagation()}
+          >
             <img src={preview} alt="Full view" />
           </div>
         </div>

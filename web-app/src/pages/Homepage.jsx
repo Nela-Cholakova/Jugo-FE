@@ -9,6 +9,20 @@ const Homepage = () => {
   const [analysisResult, setAnalysisResult] = useState(null);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [completing, setCompleting] = useState(false);
+
+  // ✅ Confirm refresh/close while analysis is running (merged from homepage.txt)
+  useEffect(() => {
+    const handler = (e) => {
+      if (!loading) return;
+      e.preventDefault();
+      e.returnValue = ""; // required to trigger the browser dialog
+      return "";
+    };
+
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [loading]);
 
   // ✅ Lock chatbot until analysis is finished successfully
   const chatLocked = loading || !analysisResult || analysisResult.error === true;
@@ -41,9 +55,10 @@ const Homepage = () => {
 
         <div className="rule-box">
           <p>
-            <strong>IBCS Rule B — Standardized Titles</strong> requires every title to clearly state{" "}
-            <strong>Who</strong> the data refers to, <strong>What</strong> is being measured, and{" "}
-            <strong>When</strong> the time period applies.
+            <strong>IBCS Rule B — Standardized Titles</strong> requires every title
+            to clearly state <strong>Who</strong> the data refers to,{" "}
+            <strong>What</strong> is being measured, and <strong>When</strong>{" "}
+            the time period applies.
           </p>
         </div>
       </header>
@@ -54,7 +69,8 @@ const Homepage = () => {
           {/* LEFT SECTION */}
           <div className="left-section">
             <UploadPanel
-              disabled={loading} // ✅ still locks upload while analyzing
+              disabled={loading} // ✅ lock upload while analysis running
+              onImageSelected={(file) => setUploadedImage(file)} // harmless if UploadPanel ignores it
               onStreamStart={() => {
                 setLoading(true);
                 setLogs([]);
@@ -62,38 +78,46 @@ const Homepage = () => {
               }}
               onStreamLog={(msg) => setLogs((prev) => [...prev, msg])}
               onStreamFinish={(result) => {
+                // First show 100% completing state
+                setCompleting(true);
                 setLoading(false);
 
-                if (!result) {
-                  const msg = "Unknown analysis error.";
-                  setAnalysisResult({ error: true, llm_interpretation: msg });
-                  return;
-                }
+                // Wait 1.5 seconds then show result
+                setTimeout(() => {
+                  setCompleting(false);
 
-                // supports both boolean error or string error
-                if (result.error === true || typeof result.error === "string") {
-                  const msg =
-                    result.llm_interpretation ||
-                    result.error ||
-                    "This image could not be analyzed.";
+                  if (!result) {
+                    const msg = "Unknown analysis error.";
+                    setAnalysisResult({ error: true, llm_interpretation: msg });
+                    return;
+                  }
 
-                  setAnalysisResult({
-                    error: true,
-                    llm_interpretation: msg,
-                    llm_ibcs_check: result.llm_ibcs_check || {
-                      what: false,
-                      when: false,
-                      who_where: false,
-                      summary: "",
-                    },
-                    llm_suggested_title: "",
-                    raw: result.raw || "",
-                  });
+                  // ❌ FIXED: Now only true backend errors count
+                  if (result.error === true) {
+                    const msg =
+                      result.llm_interpretation ||
+                      result.error ||
+                      "This image could not be analyzed.";
 
-                  return;
-                }
+                    setAnalysisResult({
+                      error: true,
+                      llm_interpretation: msg,
+                      llm_ibcs_check: result.llm_ibcs_check || {
+                        what: false,
+                        when: false,
+                        who_where: false,
+                        summary: "",
+                      },
+                      llm_suggested_title: "",
+                      raw: result.raw || "",
+                    });
 
-                setAnalysisResult(result);
+                    return;
+                  }
+
+                  // ✅ SUCCESS
+                  setAnalysisResult(result);
+                }, 1500);
               }}
             />
           </div>
@@ -104,6 +128,7 @@ const Homepage = () => {
               uploadedImage={uploadedImage}
               analysisResult={analysisResult}
               loading={loading}
+              completing={completing}
               logs={logs}
               chatLocked={chatLocked} // ✅ NEW prop
             />
