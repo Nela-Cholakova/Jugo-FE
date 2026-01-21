@@ -7,6 +7,7 @@ const TabsSection = ({
   uploadedImage,
   analysisResult,
   loading,
+  completing,
   logs,
   chatLocked, // ✅ NEW
 }) => {
@@ -39,13 +40,12 @@ const TabsSection = ({
           <TitleSuggestion
             analysisResult={analysisResult}
             loading={loading}
+            completing={completing}
             logs={logs}
           />
         )}
 
-        {activeTab === "chat" && (
-          <ChatBot analysisResult={analysisResult} />
-        )}
+        {activeTab === "chat" && <ChatBot analysisResult={analysisResult} />}
       </div>
     </div>
   );

@@ -1,6 +1,11 @@
 /* === PAGE WRAPPER === */
 .homepage-wrapper {
+  display: -webkit-box;
+  display: -ms-flexbox;
   display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -ms-flex-direction: column;
   flex-direction: column;
   min-height: 100vh;
   background-color: hsl(225, 40%, 98%);
@@ -12,13 +17,22 @@
   padding: 1rem 2rem;
   background-color: #fff;
   border-bottom: 2px solid #e5e5e5;
+  -webkit-transition: padding 0.3s ease;
+  -o-transition: padding 0.3s ease;
   transition: padding 0.3s ease;
 }
 
 .header-top {
+  display: -webkit-box;
+  display: -ms-flexbox;
   display: flex;
+  -webkit-box-pack: justify;
+  -ms-flex-pack: justify;
   justify-content: space-between;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
   align-items: center;
+  -ms-flex-wrap: wrap;
   flex-wrap: wrap;
   margin-bottom: 1rem;
   gap: 1rem;
@@ -26,7 +40,10 @@
 
 .header-left .logo {
   height: 50px;
+  -o-object-fit: contain;
   object-fit: contain;
+  -webkit-transition: height 0.3s ease;
+  -o-transition: height 0.3s ease;
   transition: height 0.3s ease;
 }
 
@@ -35,6 +52,8 @@
   color: #16345f;
   font-weight: 700;
   margin: 0;
+  -webkit-transition: font-size 0.3s ease, font-weight 0.3s ease;
+  -o-transition: font-size 0.3s ease, font-weight 0.3s ease;
   transition: font-size 0.3s ease, font-weight 0.3s ease;
 }
 
@@ -65,12 +84,23 @@
   background-color: rgba(22, 52, 95, 0.08);
   padding: 1.5rem 2rem;
   border-radius: 12px;
+  -webkit-box-shadow: 0 2px 6px rgba(0,0,0,0.04);
   box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  display: -webkit-box;
+  display: -ms-flexbox;
   display: flex;
+  -webkit-box-pack: justify;
+  -ms-flex-pack: justify;
   justify-content: space-between;
+  -webkit-box-align: stretch;
+  -ms-flex-align: stretch;
   align-items: stretch;
   gap: 2rem;
+  -webkit-transition: padding 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, gap 0.3s ease;
+  -o-transition: padding 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, gap 0.3s ease;
   transition: padding 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, gap 0.3s ease;
+  -webkit-box-flex: 1 !important;
+  -ms-flex: 1 !important;
   flex: 1 !important;
   min-height: 0 !important;
 }
@@ -78,6 +108,7 @@
 /* === LEFT SECTION === */
 .left-section {
   width: 280px;
+  -ms-flex-negative: 0;
   flex-shrink: 0;
 
   background-color: #ffffff;
@@ -85,16 +116,27 @@
   padding: 1rem;
   border-radius: 10px;
 
+  display: -webkit-box;
+  display: -ms-flexbox;
   display: flex;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
   justify-content: center;
+  -webkit-box-align: start;
+  -ms-flex-align: start;
   align-items: flex-start;
 
+  -webkit-box-sizing: border-box;
   box-sizing: border-box;
+  -webkit-transition: width 0.3s ease, padding 0.3s ease, background-color 0.3s ease, border 0.3s ease, border-radius 0.3s ease;
+  -o-transition: width 0.3s ease, padding 0.3s ease, background-color 0.3s ease, border 0.3s ease, border-radius 0.3s ease;
   transition: width 0.3s ease, padding 0.3s ease, background-color 0.3s ease, border 0.3s ease, border-radius 0.3s ease;
 }
 
 /* === RIGHT SECTION === */
 .right-section {
+  -webkit-box-flex: 1;
+  -ms-flex: 1;
   flex: 1;
   background-color: #ffffff;
   padding: 1.25rem 1.5rem;
