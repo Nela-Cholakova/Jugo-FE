@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import UploadPanel from "../components/UploadPanel";
 import TabsSection from "../components/TabsSection";
 import "./Homepage.css";
@@ -11,9 +11,21 @@ const Homepage = () => {
   const [loading, setLoading] = useState(false);
   const [completing, setCompleting] = useState(false);
 
+  // ✅ Confirm refresh/close while analysis is running (merged from homepage.txt)
+  useEffect(() => {
+    const handler = (e) => {
+      if (!loading) return;
+      e.preventDefault();
+      e.returnValue = ""; // required to trigger the browser dialog
+      return "";
+    };
+
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [loading]);
+
   return (
     <div className="homepage-wrapper">
-
       {/* HEADER */}
       <header className="header">
         <div className="header-top">
@@ -27,9 +39,10 @@ const Homepage = () => {
 
         <div className="rule-box">
           <p>
-            <strong>IBCS Rule B — Standardized Titles</strong> requires every title to clearly state{" "}
-            <strong>Who</strong> the data refers to, <strong>What</strong> is being measured, and{" "}
-            <strong>When</strong> the time period applies.
+            <strong>IBCS Rule B — Standardized Titles</strong> requires every title
+            to clearly state <strong>Who</strong> the data refers to,{" "}
+            <strong>What</strong> is being measured, and <strong>When</strong>{" "}
+            the time period applies.
           </p>
         </div>
       </header>
@@ -37,18 +50,17 @@ const Homepage = () => {
       {/* MAIN */}
       <div className="page-content">
         <div className="homepage-container">
-
           {/* LEFT SECTION */}
           <div className="left-section">
             <UploadPanel
+              disabled={loading} // ✅ lock upload while analysis running
+              onImageSelected={(file) => setUploadedImage(file)} // harmless if UploadPanel ignores it
               onStreamStart={() => {
                 setLoading(true);
                 setLogs([]);
                 setAnalysisResult(null);
               }}
-
               onStreamLog={(msg) => setLogs((prev) => [...prev, msg])}
-
               onStreamFinish={(result) => {
                 // First show 100% completing state
                 setCompleting(true);
@@ -104,15 +116,11 @@ const Homepage = () => {
               logs={logs}
             />
           </div>
-
         </div>
       </div>
 
       {/* FOOTER */}
-      <footer className="footer">
-        © 2025 JUGO — Automated Title Compliance
-      </footer>
-
+      <footer className="footer">© 2025 JUGO — Automated Title Compliance</footer>
     </div>
   );
 };

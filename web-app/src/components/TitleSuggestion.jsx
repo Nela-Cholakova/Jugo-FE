@@ -73,15 +73,62 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
   }
 
   // ================================
+  // NORMALIZE (supports clean keys + legacy llm_* keys)
+  // ================================
+  const ibcs =
+    analysisResult.ibcs_check ||
+    analysisResult.llm_ibcs_check || {
+      what: false,
+      when: false,
+      who_where: false,
+      summary: "",
+    };
+
+  const isCompliant = !!(ibcs.what && ibcs.when && ibcs.who_where);
+
+  const interpretation =
+    analysisResult.interpretation ||
+    analysisResult.llm_interpretation ||
+    (typeof analysisResult.error === "string" ? analysisResult.error : "") ||
+    "";
+
+  const suggestedTitle =
+    analysisResult.suggested_title ||
+    analysisResult.llm_suggested_title ||
+    "— (no suggestion)";
+
+  const tpl =
+    analysisResult.title_template ||
+    analysisResult.llm_title_template ||
+    null;
+
+  const renderWhatRow = (text) => {
+    if (!text) return null;
+
+    // Split by " in " (case-insensitive) to separate measure from unit
+    const parts = text.split(/(\s+in\s+.*)/i);
+
+    if (parts.length > 1) {
+      return (
+        <div>
+          <span className="bold-text">{parts[0]}</span>
+          <span>{parts[1]}</span>
+        </div>
+      );
+    }
+
+    // If no " in " found, bold the whole row as it's likely just the measure
+    return <div className="bold-text">{text}</div>;
+  };
+
+  // ================================
   // ERROR CASE
   // ================================
   if (analysisResult.error) {
     return (
       <div className="title-suggestion">
         <p className="error">
-          {analysisResult.llm_interpretation ||
-           analysisResult.error ||
-           "This image could not be analyzed."}
+          {interpretation || "This image could not be analyzed."}
         </p>
       </div>
     );
@@ -103,7 +150,6 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
 
   return (
     <div className="title-suggestion">
-
       <h3>Is it compliant?</h3>
 
       <div className="ibcs-checklist">
@@ -118,13 +164,26 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
         </div>
       </div>
 
-      {ibcs.summary && (
+      {/* ✅ keep your newer behavior: only show summary if not compliant */}
+      {ibcs.summary && !isCompliant && (
         <p className="ibcs-summary">{ibcs.summary}</p>
       )}
 
       <h3>Title suggestion:</h3>
-      <p className="suggested-title">{suggested}</p>
 
+      {/* ✅ If compliant and no template is needed, this will still show suggestedTitle.
+          If you want to HIDE the suggestion when fully compliant, tell me and I’ll apply it here. */}
+      <div className="suggested-title">
+        {tpl ? (
+          <>
+            {tpl.row_1 && <div>{tpl.row_1}</div>}
+            {renderWhatRow(tpl.row_2)}
+            {tpl.row_3 && <div>{tpl.row_3}</div>}
+          </>
+        ) : (
+          suggestedTitle
+        )}
+      </div>
     </div>
   );
 };
