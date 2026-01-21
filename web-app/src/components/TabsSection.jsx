@@ -9,8 +9,8 @@ const TabsSection = ({
   loading,
   completing,
   logs,
+  chatLocked, // ✅ NEW
 }) => {
-
   const [activeTab, setActiveTab] = useState("title");
 
   return (
@@ -25,7 +25,11 @@ const TabsSection = ({
 
         <button
           className={activeTab === "chat" ? "active" : ""}
-          onClick={() => setActiveTab("chat")}
+          disabled={chatLocked} // ✅ disable chatbot tab
+          onClick={() => {
+            if (chatLocked) return;
+            setActiveTab("chat");
+          }}
         >
           Chat Bot
         </button>

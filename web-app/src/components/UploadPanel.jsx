@@ -160,9 +160,7 @@ const UploadPanel = ({
               alt="Uploaded preview"
               className="preview-image"
               onClick={() => !isLocked && setModalOpen(true)}
-              style={
-                isLocked ? { cursor: "not-allowed", opacity: 0.75 } : undefined
-              }
+              style={isLocked ? { cursor: "not-allowed", opacity: 0.75 } : undefined}
             />
 
             <div className="mobile-file-display">
@@ -171,11 +169,7 @@ const UploadPanel = ({
             </div>
 
             <div className="upload-actions">
-              <label
-                className={`upload-button mobile-change-btn ${
-                  isLocked ? "disabled" : ""
-                }`}
-              >
+              <label className={`upload-button mobile-change-btn ${isLocked ? "disabled" : ""}`}>
                 Change
                 <input
                   ref={inputRef}
