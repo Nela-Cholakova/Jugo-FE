@@ -23,8 +23,15 @@
   border-radius: 12px;
   line-height: 1.35;
   font-size: 0.95rem;
+
+  /* keep newlines if you have them, but don't aggressively wrap normal text */
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+
+  /* ✅ changed from anywhere -> break-word (prevents random early wrapping) */
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+
+  /* normal word breaking */
   word-break: normal;
   -ms-word-break: normal;
 }
@@ -132,12 +139,31 @@
   justify-content: flex-start;
 }
 
+/* Make wrapper not force weird widths */
 .bubble-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   max-width: 75%;
-  min-width: 120px;
+  min-width: 0;
+  width: fit-content;      /* ✅ shrink to content */
+}
+
+/* Force the actual message bubble to size to content */
+.chat-message {
+  display: inline-block;   /* ✅ key */
+  width: fit-content;      /* ✅ key */
+  max-width: 100%;         /* ✅ respect bubble-wrap max-width */
+
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* Make sure user rows can grow and align properly */
+.chat-row.user {
+  justify-content: flex-end;
+}
+
+.chat-row.bot {
+  justify-content: flex-start;
 }
 
 .chat-row.user .bubble-wrap {

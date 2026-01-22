@@ -88,7 +88,7 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
       when: false,
       who_where: false,
       structure: false,
-      position: false,  
+      position: false,
       summary: "",
     };
 
@@ -159,7 +159,11 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
       <h3>Title suggestion:</h3>
 
       <div className="suggested-title">
-        {tpl ? (
+        {isCompliant ? (
+          <div className="compliant-message">
+            Title is fully compliant — no fixes needed.
+          </div>
+        ) : tpl ? (
           <>
             {tpl.row_1 && <div>{tpl.row_1}</div>}
             {renderWhatRow(tpl.row_2)}
@@ -169,6 +173,7 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
           suggestedTitle
         )}
       </div>
+
     </div>
   );
 };

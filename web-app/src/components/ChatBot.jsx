@@ -26,6 +26,19 @@ const getInitialErrorMessage = (analysisResult) =>
   analysisResult?.error ||
   "The analyzer failed to process the image. Please try again or ensure the image is valid.";
 
+const uniqueParts = (arr) => {
+  const seen = new Set();
+  const out = [];
+  for (const item of arr) {
+    const t = String(item ?? "").trim();
+    if (!t) continue;
+    if (seen.has(t)) continue;
+    seen.add(t);
+    out.push(item);
+  }
+  return out;
+};
+
 const ChatBot = ({ analysisResult }) => {
   const signature = getAnalysisSignature(analysisResult);
 
@@ -128,7 +141,7 @@ const ChatBot = ({ analysisResult }) => {
       parts.push(`Detected text: "${ocr_combined || "(none)"}"`);
     }
 
-    const finalText = parts.join("\n");
+    const finalText = uniqueParts(parts).join("\n");
     setMessages([{ sender: "bot", text: finalText }]);
     didInitRef.current = signature;
   }, [analysisResult, signature, messages.length]);
@@ -291,7 +304,10 @@ ${rule.summary || ""}`
           placeholder={placeholderText}
         />
 
-        <button onClick={handleSend} disabled={!input.trim() || chatting || checking}>
+        <button
+          onClick={handleSend}
+          disabled={!input.trim() || chatting || checking}
+        >
           Send
         </button>
       </div>
