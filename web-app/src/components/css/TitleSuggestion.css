@@ -154,8 +154,6 @@
   padding: 0.75rem 1rem;
   color: #1f3a2c;
   transition: padding 0.3s ease, font-size 0.3s ease;
-
-  /* ✅ NEW: show 3-line template correctly */
   white-space: pre-line;
 }
 
@@ -163,7 +161,6 @@
   font-weight: bold;
 }
 
-/* ✅ NEW: missing fields helper line */
 .missing-fields {
   margin-top: 0.6rem;
   font-size: 0.95rem;
@@ -171,8 +168,6 @@
   font-family: 'Inter', sans-serif;
 }
 
-/* (Optional) if you already use ibcs-summary elsewhere, keep it.
-   If not, this makes sure it has reasonable styling */
 .ibcs-summary {
   margin: 0.35rem 0 0.6rem;
   font-size: 0.95rem;

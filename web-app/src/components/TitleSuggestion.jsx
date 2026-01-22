@@ -37,7 +37,7 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
 
     return (
       <div className="title-suggestion">
-        <p className="loading-text">Analyzing...</p>
+        {/* <p className="loading-text">Analyzing...</p> */}
 
         <div className="progress-container">
           <div className="progress-bar">
@@ -50,14 +50,6 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
         </div>
 
         <div className="analysis-wait-msg">⏳ Analyzing… please wait.</div>
-
-        <div className="live-logs">
-          {logs.map((line, i) => (
-            <div key={i} className="log-line">
-              {line}
-            </div>
-          ))}
-        </div>
       </div>
     );
   }

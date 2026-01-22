@@ -62,8 +62,8 @@
   -webkit-box-direction: normal;
   -ms-flex-direction: column;
   flex-direction: column;
-  max-height: 240px;   
-  min-height: 240px;   
+  max-height: 390px;   
+  min-height: 280px;   
   overflow: hidden;    
 }
 
