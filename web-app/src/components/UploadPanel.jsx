@@ -30,12 +30,13 @@ const UploadPanel = ({
       return () => window.removeEventListener("keydown", handleEsc);
     }, [modalOpen]);
 
+
+  // Handle file upload (auto-upload for both desktop and mobile)
   const handleFile = async (file, resetInputEl = null) => {
     if (!file) return;
 
-    // ✅ hard block if already analyzing (either prop or instant ref)
     if (disabled || busyRef.current) {
-      if (resetInputEl) resetInputEl.value = ""; // allows re-selecting same file later
+      if (resetInputEl) resetInputEl.value = "";
       onStreamLog?.("⛔ Please wait — analysis is still running.");
       return;
     }
@@ -161,19 +162,29 @@ const UploadPanel = ({
           </>
         ) : (
           <>
+            {/* Desktop preview */}
             <img
               src={preview}
               alt="Uploaded preview"
-              className="preview-image"
+              className="preview-image desktop-preview"
               onClick={() => !isLocked && setModalOpen(true)}
               style={isLocked ? { cursor: "not-allowed", opacity: 0.75 } : undefined}
             />
 
+            {/* Mobile file display with preview icon */}
             <div className="mobile-file-display">
-              <span className="file-icon">📄</span>
+              <button
+                type="button"
+                className="photo-preview-btn"
+                onClick={() => setModalOpen(true)}
+                title="View photo"
+              >
+                🖼️
+              </button>
               <span className="file-name">{fileName || "Uploaded image"}</span>
             </div>
 
+            {/* Change/Camera buttons */}
             <div className="upload-actions">
               <label className={`upload-button mobile-change-btn ${isLocked ? "disabled" : ""}`}>
                 Change

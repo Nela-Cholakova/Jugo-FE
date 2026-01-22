@@ -3,8 +3,6 @@ import "./css/ChatBot.css";
 import { ruleCheckTitle } from "../api/analyze";
 import { chatAsk } from "../api/chat";
 
-// In-memory cache so chat history survives tab switches/unmounts,
-// but is cleared on full page refresh.
 let cachedChatSignature = "";
 let cachedChatMessages = null;
 
@@ -23,6 +21,11 @@ const getAnalysisSignature = (analysisResult) => {
   return `ok:${String(txt).slice(0, 200)}`;
 };
 
+const getInitialErrorMessage = (analysisResult) =>
+  analysisResult?.interpretation ||
+  analysisResult?.error ||
+  "The analyzer failed to process the image. Please try again or ensure the image is valid.";
+
 const ChatBot = ({ analysisResult }) => {
   const signature = getAnalysisSignature(analysisResult);
 
@@ -32,20 +35,31 @@ const ChatBot = ({ analysisResult }) => {
     }
     return [];
   });
+
   const [input, setInput] = useState("");
   const [checking, setChecking] = useState(false);
   const [chatting, setChatting] = useState(false);
 
   const chatEndRef = useRef(null);
+  const didInitRef = useRef("");
+  const lastSignatureRef = useRef(signature);
 
-  // Auto-scroll to bottom when messages or typing indicator changes
+  useEffect(() => {
+    if (lastSignatureRef.current !== signature) {
+      setMessages([]);
+      didInitRef.current = "";
+      cachedChatSignature = "";
+      cachedChatMessages = null;
+      lastSignatureRef.current = signature;
+    }
+  }, [signature]);
+
   useEffect(() => {
     if (chatEndRef.current) {
       chatEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages, chatting]);
 
-  // Build chat context for LLM
   const chatContext = useMemo(() => {
     if (!analysisResult || analysisResult.error) return null;
 
@@ -60,61 +74,65 @@ const ChatBot = ({ analysisResult }) => {
     };
   }, [analysisResult]);
 
-  /* FIRST BOT MESSAGE */
   useEffect(() => {
     if (!analysisResult) return;
 
-    // If we're looking at a different dashboard/image, reset the chat.
-    // Otherwise (same signature), keep existing messages (tab switching/unmount).
-    if (cachedChatSignature === signature && Array.isArray(cachedChatMessages)) {
+    if (didInitRef.current === signature) return;
+
+    if (messages.length > 0) {
+      didInitRef.current = signature;
       return;
     }
 
+    if (cachedChatSignature === signature && Array.isArray(cachedChatMessages)) {
+      didInitRef.current = signature;
+      return;
+    }
+
+    const introHeader = "👋 Hello, I'm AIve! I’m your dashboard assistant.";
+    const introSub = "Here’s what I found so far:";
+
     if (analysisResult.error) {
-      const initial = [
-        {
-          sender: "bot",
-          text:
-            analysisResult.interpretation ||
-            analysisResult.error ||
-            "I couldn't analyze this image.",
-        },
-      ];
-      setMessages(initial);
+      const combined = [
+        introHeader,
+        introSub,
+        "",
+        getInitialErrorMessage(analysisResult),
+      ].join("\n");
+
+      setMessages([{ sender: "bot", text: combined }]);
+      didInitRef.current = signature;
       return;
     }
 
     const { interpretation, suggested_title, ibcs_check, ocr_combined } =
       analysisResult;
 
-    const parts = [];
+    const parts = [introHeader, introSub, ""];
+
     if (interpretation) parts.push(interpretation);
     if (ibcs_check?.summary) parts.push(ibcs_check.summary);
 
-    const complete = ibcs_check?.what && ibcs_check?.when && ibcs_check?.who_where;
+    const complete =
+      ibcs_check?.what && ibcs_check?.when && ibcs_check?.who_where;
 
     if (suggested_title) {
       parts.push(
         complete
-          ? `✨ Here's a polished version: "${suggested_title}"`
-          : `💡 Suggested improvement: "${suggested_title}"`
+          ? `\n✨ Here's a polished version:\n"${suggested_title}"`
+          : `\n💡 Suggested improvement:\n"${suggested_title}"`
       );
     }
 
-    const initial = [
-      {
-        sender: "bot",
-        text:
-          parts.length > 0
-            ? parts.join("\n")
-            : `Detected text: "${ocr_combined || "(none)"}"`,
-      },
-    ];
+    if (!interpretation && !ibcs_check?.summary && !suggested_title) {
+      parts.push(`Detected text: "${ocr_combined || "(none)"}"`);
+    }
 
-    setMessages(initial);
-  }, [analysisResult]);
+    const finalText = parts.join("\n");
+    setMessages([{ sender: "bot", text: finalText }]);
+    didInitRef.current = signature;
+  }, [analysisResult, signature, messages.length]);
 
-  // Keep cache in sync with current session state.
   useEffect(() => {
     cachedChatSignature = signature;
     cachedChatMessages = messages;
@@ -158,21 +176,26 @@ ${rule.summary || ""}`
     const trimmed = input.trim();
     if (!trimmed || chatting || checking) return;
 
+    const history = messages.map((m) => ({
+      role: m.sender === "user" ? "user" : "assistant",
+      content: m.text,
+    }));
+
     appendMessage("user", trimmed);
     setInput("");
 
     if (await maybeExtractTitleAndCheck(trimmed)) return;
 
+    if (!analysisResult || analysisResult.error || !chatContext) {
+      appendMessage("bot", getInitialErrorMessage(analysisResult));
+      return;
+    }
+
     setChatting(true);
 
     try {
-      const previousUserMsgs = messages
-        .filter((m) => m.sender === "user")
-        .map((m) => ({ role: "user", content: m.text }));
-
       const newMsg = { role: "user", content: trimmed };
-
-      const res = await chatAsk([...previousUserMsgs, newMsg], chatContext || {});
+      const res = await chatAsk([...history, newMsg], chatContext);
       appendMessage("bot", res?.answer || "I’m not sure how to respond.");
     } catch {
       appendMessage("bot", "Error processing your request.");
@@ -188,32 +211,71 @@ ${rule.summary || ""}`
     }
   };
 
+  const placeholderText = analysisResult?.error
+    ? "Upload a valid dashboard to chat..."
+    : chatting
+    ? "Bot is thinking..."
+    : "Ask me about the dashboard...";
+
   return (
     <div className="chat-bot">
       <div className="chat-window">
         {messages.length === 0 && (
-          <div className="chat-message bot">
-            👋 Upload a dashboard and I'll analyze it.
+          <div className="chat-row bot">
+            <div className="avatar bot-avatar" aria-hidden="true">
+              🤖
+            </div>
+            <div className="bubble-wrap">
+              <div className="name-tag">AIve</div>
+              <div className="chat-message bot">
+                👋 Upload a dashboard and I'll analyze it.
+              </div>
+            </div>
           </div>
         )}
 
         {messages.map((msg, i) => (
-          <div key={i} className={`chat-message ${msg.sender}`}>
-            {msg.text.split("\n").map((line, j) => (
-              <React.Fragment key={j}>
-                {line}
-                {j < msg.text.split("\n").length - 1 && <br />}
-              </React.Fragment>
-            ))}
+          <div key={i} className={`chat-row ${msg.sender}`}>
+            {msg.sender === "bot" && (
+              <div className="avatar bot-avatar" aria-hidden="true">
+                🤖
+              </div>
+            )}
+
+            <div className="bubble-wrap">
+              {msg.sender === "bot" && <div className="name-tag">AIve</div>}
+
+              <div className={`chat-message ${msg.sender}`}>
+                {msg.text.split("\n").map((line, j) => (
+                  <React.Fragment key={j}>
+                    {line}
+                    {j < msg.text.split("\n").length - 1 && <br />}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+
+            {msg.sender === "user" && (
+              <div className="avatar user-avatar" aria-hidden="true">
+                🧑
+              </div>
+            )}
           </div>
         ))}
 
-        {/* 🔥 BOT TYPING INDICATOR */}
         {chatting && (
-          <div className="chat-message bot thinking">
-            <span className="dot1"></span>
-            <span className="dot2"></span>
-            <span className="dot3"></span>
+          <div className="chat-row bot">
+            <div className="avatar bot-avatar" aria-hidden="true">
+              🤖
+            </div>
+            <div className="bubble-wrap">
+              <div className="name-tag">AIve</div>
+              <div className="chat-message bot thinking">
+                <span className="dot1"></span>
+                <span className="dot2"></span>
+                <span className="dot3"></span>
+              </div>
+            </div>
           </div>
         )}
 
@@ -226,7 +288,7 @@ ${rule.summary || ""}`
           disabled={chatting || checking}
           onChange={(e) => setInput(e.target.value)}
           onKeyPress={handleKeyPress}
-          placeholder={chatting ? "Bot is thinking..." : "Ask me about the dashboard..."}
+          placeholder={placeholderText}
         />
 
         <button onClick={handleSend} disabled={!input.trim() || chatting || checking}>
