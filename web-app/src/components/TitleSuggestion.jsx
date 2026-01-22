@@ -37,8 +37,6 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
 
     return (
       <div className="title-suggestion">
-        {/* <p className="loading-text">Analyzing...</p> */}
-
         <div className="progress-container">
           <div className="progress-bar">
             <div
@@ -89,10 +87,19 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
       what: false,
       when: false,
       who_where: false,
+      structure: false,
+      position: false,  
       summary: "",
     };
 
-  const isCompliant = !!(ibcs.what && ibcs.when && ibcs.who_where);
+  // ✅ Compliance now includes the new booleans
+  const isCompliant = !!(
+    ibcs.what &&
+    ibcs.when &&
+    ibcs.who_where &&
+    ibcs.structure &&
+    ibcs.position
+  );
 
   const suggestedTitle =
     analysisResult.suggested_title ||
@@ -135,6 +142,12 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
         </div>
         <div className={`check-item ${ibcs.when ? "ok" : "no"}`}>
           <span className="dot" /> When
+        </div>
+        <div className={`check-item ${ibcs.structure ? "ok" : "no"}`}>
+          <span className="dot" /> Structure
+        </div>
+        <div className={`check-item ${ibcs.position ? "ok" : "no"}`}>
+          <span className="dot" /> Position
         </div>
       </div>
 
