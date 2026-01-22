@@ -95,6 +95,7 @@ const Homepage = () => {
                   // ❌ FIXED: Now only true backend errors count
                   if (result.error === true) {
                     const msg =
+                      result.message ||
                       result.llm_interpretation ||
                       result.error ||
                       "This image could not be analyzed.";
