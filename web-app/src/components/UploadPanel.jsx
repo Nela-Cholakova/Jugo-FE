@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import "./css/UploadPanel.css";
 import { analyzeStream } from "../api/analyzeStream";
 import cameraIcon from "../assets/camera-icon.png";
@@ -19,6 +19,16 @@ const UploadPanel = ({
 
   // ✅ instant lock (prevents second upload before React rerender)
   const busyRef = useRef(false);
+
+  useEffect(() => {
+      const handleEsc = (e) => {
+        if (e.key === "Escape") setModalOpen(false);
+      };
+      if (modalOpen) {
+        window.addEventListener("keydown", handleEsc);
+      }
+      return () => window.removeEventListener("keydown", handleEsc);
+    }, [modalOpen]);
 
   const handleFile = async (file, resetInputEl = null) => {
     if (!file) return;
