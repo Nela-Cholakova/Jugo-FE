@@ -108,15 +108,6 @@ const UploadPanel = ({
   return (
     <div className="upload-panel">
       <h3>Upload Dashboard</h3>
-
-      {/* ✅ Lock banner (matches the TXT CSS classes) */}
-      {isLocked && (
-        <div className="upload-locked-banner">
-          ⛔ Upload locked — analysis is still running.
-        </div>
-      )}
-
-      {/* ✅ Wait message (matches the TXT CSS classes) */}
       {isLocked && (
         <div className="analysis-wait-msg">
           Please wait until the analysis finishes before uploading again.

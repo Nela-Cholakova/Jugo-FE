@@ -51,7 +51,7 @@
 /* CONTENT AREA */
 .tabs-content {
   background-color: #f9fafc;
-  padding: 1.25rem;
+  padding: 1rem;
   border-radius: 10px;
   border: 1px solid #eee;
   -webkit-box-shadow: 0 2px 6px rgba(0,0,0,0.05);
@@ -64,7 +64,7 @@
   -ms-flex-direction: column;
   flex-direction: column;
   flex: 1;
-  min-height: 280px;   
+  min-height: 0;   
   overflow: hidden;    
 }
 
