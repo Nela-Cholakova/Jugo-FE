@@ -129,6 +129,36 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
   // ================================
   // SUCCESS CASE (render)
   // ================================
+  
+  // ✅ If fully compliant, show success message only
+  if (isCompliant) {
+    return (
+      <div className="title-suggestion">
+        <h3>Is it compliant?</h3>
+
+        <div className="ibcs-checklist">
+          <div className="check-item ok">
+            <span className="dot" /> Who
+          </div>
+          <div className="check-item ok">
+            <span className="dot" /> What
+          </div>
+          <div className="check-item ok">
+            <span className="dot" /> When
+          </div>
+          <div className="check-item ok">
+            <span className="dot" /> Structure
+          </div>
+          <div className="check-item ok">
+            <span className="dot" /> Position
+          </div>
+        </div>
+
+        <p className="compliance-success">This title is fully IBCS compliant!</p>
+      </div>
+    );
+  }
+
   return (
     <div className="title-suggestion">
       <h3>Is it compliant?</h3>
@@ -152,7 +182,7 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
       </div>
 
       {/* ✅ only show summary if not compliant */}
-      {ibcs.summary && !isCompliant && (
+      {ibcs.summary && (
         <p className="ibcs-summary">{ibcs.summary}</p>
       )}
 
