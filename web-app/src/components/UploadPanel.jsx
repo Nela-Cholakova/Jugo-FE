@@ -53,6 +53,11 @@ const UploadPanel = ({
         onStreamLog?.(msg);
       });
 
+      if (result && result.error) {
+        // Even if the stream finished "successfully", display the message to the user
+        onStreamLog?.(result.message || "Analysis failed.");
+      }
+
       if (!result || typeof result !== "object") {
         onStreamFinish?.({
           error:
