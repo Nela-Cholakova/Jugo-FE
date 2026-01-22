@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import TitleSuggestion from "./TitleSuggestion";
 import ChatBot from "./ChatBot";
 import "./css/TabsSection.css";
@@ -9,9 +9,23 @@ const TabsSection = ({
   loading,
   completing,
   logs,
-  chatLocked, // ✅ NEW
+  chatLocked,
 }) => {
   const [activeTab, setActiveTab] = useState("title");
+
+  // ✅ Redirect to "Analyzation" whenever a NEW upload starts (most reliable)
+  useEffect(() => {
+    if (loading) {
+      setActiveTab("title");
+    }
+  }, [loading]);
+
+  // ✅ Extra safety: if uploadedImage DOES change, also redirect
+  useEffect(() => {
+    if (uploadedImage) {
+      setActiveTab("title");
+    }
+  }, [uploadedImage]);
 
   return (
     <div className="tabs-section">
@@ -25,7 +39,7 @@ const TabsSection = ({
 
         <button
           className={activeTab === "chat" ? "active" : ""}
-          disabled={chatLocked} // ✅ disable chatbot tab
+          disabled={chatLocked}
           onClick={() => {
             if (chatLocked) return;
             setActiveTab("chat");

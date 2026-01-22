@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import "./css/UploadPanel.css";
 import { analyzeStream } from "../api/analyzeStream";
 import cameraIcon from "../assets/camera-icon.png";
@@ -20,12 +20,23 @@ const UploadPanel = ({
   // ✅ instant lock (prevents second upload before React rerender)
   const busyRef = useRef(false);
 
+  useEffect(() => {
+      const handleEsc = (e) => {
+        if (e.key === "Escape") setModalOpen(false);
+      };
+      if (modalOpen) {
+        window.addEventListener("keydown", handleEsc);
+      }
+      return () => window.removeEventListener("keydown", handleEsc);
+    }, [modalOpen]);
+
+
+  // Handle file upload (auto-upload for both desktop and mobile)
   const handleFile = async (file, resetInputEl = null) => {
     if (!file) return;
 
-    // ✅ hard block if already analyzing (either prop or instant ref)
     if (disabled || busyRef.current) {
-      if (resetInputEl) resetInputEl.value = ""; // allows re-selecting same file later
+      if (resetInputEl) resetInputEl.value = "";
       onStreamLog?.("⛔ Please wait — analysis is still running.");
       return;
     }
@@ -42,6 +53,11 @@ const UploadPanel = ({
       const result = await analyzeStream(file, (msg) => {
         onStreamLog?.(msg);
       });
+
+      if (result && result.error) {
+        // Even if the stream finished "successfully", display the message to the user
+        onStreamLog?.(result.message || "Analysis failed.");
+      }
 
       if (!result || typeof result !== "object") {
         onStreamFinish?.({
@@ -98,15 +114,6 @@ const UploadPanel = ({
   return (
     <div className="upload-panel">
       <h3>Upload Dashboard</h3>
-
-      {/* ✅ Lock banner (matches the TXT CSS classes) */}
-      {isLocked && (
-        <div className="upload-locked-banner">
-          ⛔ Upload locked — analysis is still running.
-        </div>
-      )}
-
-      {/* ✅ Wait message (matches the TXT CSS classes) */}
       {isLocked && (
         <div className="analysis-wait-msg">
           Please wait until the analysis finishes before uploading again.
@@ -155,19 +162,29 @@ const UploadPanel = ({
           </>
         ) : (
           <>
+            {/* Desktop preview */}
             <img
               src={preview}
               alt="Uploaded preview"
-              className="preview-image"
+              className="preview-image desktop-preview"
               onClick={() => !isLocked && setModalOpen(true)}
               style={isLocked ? { cursor: "not-allowed", opacity: 0.75 } : undefined}
             />
 
+            {/* Mobile file display with preview icon */}
             <div className="mobile-file-display">
-              <span className="file-icon">📄</span>
+              <button
+                type="button"
+                className="photo-preview-btn"
+                onClick={() => setModalOpen(true)}
+                title="View photo"
+              >
+                🖼️
+              </button>
               <span className="file-name">{fileName || "Uploaded image"}</span>
             </div>
 
+            {/* Change/Camera buttons */}
             <div className="upload-actions">
               <label className={`upload-button mobile-change-btn ${isLocked ? "disabled" : ""}`}>
                 Change
