@@ -103,6 +103,82 @@
   opacity: 0.8;
 }
 
+/* Desktop preview only on large screens */
+.desktop-preview {
+  display: block;
+}
+
+/* Photo preview button (mobile) */
+.photo-preview-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.2rem;
+  display: none;
+  transition: transform 0.2s ease;
+}
+
+.photo-preview-btn:hover {
+  transform: scale(1.1);
+}
+
+.photo-preview-btn:active {
+  transform: scale(0.95);
+}
+
+/* Mobile confirm buttons */
+.mobile-confirm-actions {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  justify-content: center;
+}
+
+.confirm-btn {
+  padding: 0.5rem 1.2rem;
+  border: none;
+  border-radius: 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ok-btn {
+  background-color: #22c55e;
+  color: white;
+}
+
+.ok-btn:hover {
+  background-color: #16a34a;
+}
+
+.ok-btn:active {
+  transform: scale(0.95);
+}
+
+.cancel-btn {
+  background-color: #ef4444;
+  color: white;
+}
+
+.cancel-btn:hover {
+  background-color: #dc2626;
+}
+
+.cancel-btn:active {
+  transform: scale(0.95);
+}
+
+.confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .image-modal-backdrop {
   position: fixed;
   top: 0;
@@ -241,6 +317,24 @@
     gap: 0.5rem;
     flex: 1;
     transition: opacity 0.3s ease;
+  }
+
+  /* Show photo preview button on mobile */
+  .photo-preview-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #eb6209, #f28c28);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  /* Hide desktop preview on mobile */
+  .desktop-preview {
+    display: none !important;
   }
 
   .file-icon {
