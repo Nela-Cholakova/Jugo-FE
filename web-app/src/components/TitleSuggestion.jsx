@@ -1,53 +1,66 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./css/TitleSuggestion.css";
 
 const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
   console.log("TITLE DEBUG >>>", analysisResult);
 
   // ================================
-  // COMPLETING (100% state)
+  // PROGRESS BAR (show every step, even if fast)
   // ================================
-  if (completing) {
-    return (
-      <div className="title-suggestion">
-        <p className="loading-text">Analyzing...</p>
+  const progressMap = [
+    { match: "Starting analysis pipeline", percent: 5, label: "Starting analysis" },
+    { match: "Loaded image", percent: 10, label: "Loaded image" },
+    { match: "Running YOLO", percent: 20, label: "Running YOLO" },
+    { match: "YOLO done", percent: 35, label: "YOLO done" },
+    { match: "Final box position", percent: 45, label: "Final box position" },
+    { match: "Cropped title region", percent: 50, label: "Cropped title region" },
+    { match: "Running OCR", percent: 60, label: "Running OCR" },
+    { match: "OCR result", percent: 70, label: "OCR result" },
+    { match: "OCR done", percent: 75, label: "OCR done" },
+    { match: "Running LLM", percent: 85, label: "Running LLM" },
+    { match: "LLM done", percent: 95, label: "LLM done" },
+    { match: "Analysis complete", percent: 100, label: "Complete!" },
+  ];
 
-        <div className="progress-container">
-          <div className="progress-bar">
-            <div className="progress-fill" style={{ width: "100%" }} />
-          </div>
-          <span className="progress-percent">100%</span>
-        </div>
+  const [progressStep, setProgressStep] = useState({ percent: 0, label: "Waiting for analysis…" });
 
-        <div className="current-step">Complete!</div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    // Find the latest matching step in logs
+    let found = { percent: 0, label: "Waiting for analysis…" };
+    for (let i = 0; i < logs.length; i++) {
+      for (let j = progressMap.length - 1; j >= 0; j--) {
+        if (logs[i].includes(progressMap[j].match)) {
+          if (progressMap[j].percent > found.percent) {
+            found = { percent: progressMap[j].percent, label: progressMap[j].label };
+          }
+        }
+      }
+    }
+    // If analysisResult is present and not error, force 100% progress
+    if (analysisResult && !analysisResult.error) {
+      found = { percent: 100, label: "Complete!" };
+    }
+    found.percent = Math.min(found.percent, 100);
+    setProgressStep(found);
+  }, [logs, analysisResult]);
 
-  // ================================
-  // LOADING
-  // ================================
-  if (loading) {
-    const totalSteps = 6;
-    const currentStep = Math.min(logs.length, totalSteps - 1);
-    const progressPercent = Math.min(
-      Math.round((currentStep / totalSteps) * 100),
-      90
-    );
+  const showProgress = loading || completing || (analysisResult && progressStep.percent < 100);
 
+  if (showProgress) {
     return (
       <div className="title-suggestion">
         <div className="progress-container">
           <div className="progress-bar">
             <div
               className="progress-fill"
-              style={{ width: `${progressPercent}%` }}
+              style={{ width: `${progressStep.percent}%` }}
             />
           </div>
-          <span className="progress-percent">{progressPercent}%</span>
+          <span className="progress-percent">{progressStep.percent}%</span>
         </div>
-
-        <div className="analysis-wait-msg">⏳ Analyzing… please wait.</div>
+        <div className="analysis-wait-msg">
+          {progressStep.label}
+        </div>
       </div>
     );
   }
