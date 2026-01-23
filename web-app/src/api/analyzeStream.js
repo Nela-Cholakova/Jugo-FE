@@ -4,6 +4,7 @@ const API_BASE_URL =
 
 /**
  * Analyze with streaming logs.
+ * 
  *
  * @param {File} file - The uploaded image file.
  * @param {(msg: string) => void} onLog - Callback for each log line from BE.

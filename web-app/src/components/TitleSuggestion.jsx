@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import "./css/TitleSuggestion.css";
 
 const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
@@ -19,32 +19,118 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
     { match: "OCR done", percent: 75, label: "OCR done" },
     { match: "Running LLM", percent: 85, label: "Running LLM" },
     { match: "LLM done", percent: 95, label: "LLM done" },
-    { match: "Analysis complete", percent: 100, label: "Complete!" },
+    { match: "Pipeline complete", percent: 100, label: "Complete!" },
   ];
 
   const [progressStep, setProgressStep] = useState({ percent: 0, label: "Waiting for analysis…" });
+  const [showResults, setShowResults] = useState(false);
+  const animationTimeoutRef = useRef(null);
+  const lastProcessedIndexRef = useRef(0);
+  const isAnimatingRef = useRef(false);
+  const maxProgressRef = useRef(0);
 
   useEffect(() => {
-    // Find the latest matching step in logs
-    let found = { percent: 0, label: "Waiting for analysis…" };
-    for (let i = 0; i < logs.length; i++) {
-      for (let j = progressMap.length - 1; j >= 0; j--) {
+    // Don't process if already animating
+    if (isAnimatingRef.current) {
+      return;
+    }
+
+    // Find new steps that haven't been processed yet
+    const stepsToShow = [];
+    
+    for (let i = lastProcessedIndexRef.current; i < logs.length; i++) {
+      for (let j = 0; j < progressMap.length; j++) {
         if (logs[i].includes(progressMap[j].match)) {
-          if (progressMap[j].percent > found.percent) {
-            found = { percent: progressMap[j].percent, label: progressMap[j].label };
+          // Only add if it's higher than our current max progress
+          if (progressMap[j].percent > maxProgressRef.current) {
+            stepsToShow.push(progressMap[j]);
+            maxProgressRef.current = progressMap[j].percent;
           }
+          break;
         }
       }
     }
-    // If analysisResult is present and not error, force 100% progress
-    if (analysisResult && !analysisResult.error) {
-      found = { percent: 100, label: "Complete!" };
+
+    // Update last processed index
+    lastProcessedIndexRef.current = logs.length;
+
+    // If no new steps and no result, do nothing
+    if (stepsToShow.length === 0 && !analysisResult) {
+      return;
     }
-    found.percent = Math.min(found.percent, 100);
-    setProgressStep(found);
+
+    // Start animation
+    if (stepsToShow.length > 0) {
+      isAnimatingRef.current = true;
+      let currentStepIndex = 0;
+      
+      const showNextStep = () => {
+        if (currentStepIndex < stepsToShow.length) {
+          const step = stepsToShow[currentStepIndex];
+          setProgressStep({ percent: step.percent, label: step.label });
+          currentStepIndex++;
+          
+          // Show next step after a short delay (150ms per step)
+          animationTimeoutRef.current = setTimeout(showNextStep, 150);
+        } else {
+          isAnimatingRef.current = false;
+          
+          // If we have a result, finish up
+          if (analysisResult && !analysisResult.error) {
+            setProgressStep({ percent: 100, label: "Complete!" });
+            maxProgressRef.current = 100;
+            
+            // Wait a bit before showing results
+            animationTimeoutRef.current = setTimeout(() => {
+              setShowResults(true);
+            }, 500);
+          }
+        }
+      };
+
+      showNextStep();
+    } else if (analysisResult && !analysisResult.error && maxProgressRef.current < 100) {
+      // If we have a result but haven't reached 100%, go to 100%
+      setProgressStep({ percent: 100, label: "Complete!" });
+      maxProgressRef.current = 100;
+      animationTimeoutRef.current = setTimeout(() => {
+        setShowResults(true);
+      }, 500);
+    }
+
+    // Cleanup
+    return () => {
+      if (animationTimeoutRef.current) {
+        clearTimeout(animationTimeoutRef.current);
+      }
+    };
   }, [logs, analysisResult]);
 
-  const showProgress = loading || completing || (analysisResult && progressStep.percent < 100);
+  // Reset state when new analysis starts
+  const hasStartedRef = useRef(false);
+  
+  useEffect(() => {
+    if ((loading || completing) && !hasStartedRef.current) {
+      // First time starting - reset everything
+      hasStartedRef.current = true;
+      
+      // Clear any ongoing animation
+      if (animationTimeoutRef.current) {
+        clearTimeout(animationTimeoutRef.current);
+      }
+      
+      setShowResults(false);
+      setProgressStep({ percent: 0, label: "Waiting for analysis…" });
+      lastProcessedIndexRef.current = 0;
+      isAnimatingRef.current = false;
+      maxProgressRef.current = 0;
+    } else if (!loading && !completing && !analysisResult) {
+      // Analysis hasn't started yet
+      hasStartedRef.current = false;
+    }
+  }, [loading, completing, analysisResult]);
+
+  const showProgress = (loading || completing || (analysisResult && !showResults));
 
   if (showProgress) {
     return (
@@ -53,7 +139,10 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
           <div className="progress-bar">
             <div
               className="progress-fill"
-              style={{ width: `${progressStep.percent}%` }}
+              style={{ 
+                width: `${progressStep.percent}%`,
+                transition: 'width 0.3s ease-in-out'
+              }}
             />
           </div>
           <span className="progress-percent">{progressStep.percent}%</span>
@@ -83,8 +172,8 @@ const TitleSuggestion = ({ analysisResult, loading, completing, logs }) => {
     return (
       <div className="title-suggestion">
         <p className="error">
-          {analysisResult.llm_interpretation ||
-            analysisResult.error ||
+          {analysisResult.interpretation ||
+            analysisResult.message ||
             "This image could not be analyzed."}
         </p>
       </div>
